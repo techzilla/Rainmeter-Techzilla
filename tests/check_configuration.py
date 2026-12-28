@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Static checks of all committed Rainmeter INIs, using their declared includes.
+
+This is not a Rainmeter parser or renderer. It checks section/reference integrity
+and the suite's core style/adapter-slot contract.
+"""
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+SECTION = re.compile(r"^\[([^\]]+)\]$")
+VARIABLE = re.compile(r"#([^#\r\n]+)#")
+
+def raw_sections(path):
+    section, opts = None, {}
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        m = SECTION.fullmatch(line)
+        if m:
+            if section is not None:
+                yield section, opts
+            section, opts = m[1], {}
+        elif section is not None and line and not line.startswith(";") and "=" in line:
+            k,v = line.split("=",1)
+            assert k.lower() not in opts, (path,section,k)
+            opts[k.lower()] = v
+    if section is not None:
+        yield section, opts
+
+def expanded(path, active, skin_path):
+    assert path not in active, f"Recursive include {path}"
+    for name, opts in raw_sections(path):
+        yield name, {k:v for k,v in opts.items() if not k.startswith("@include")}
+        for k,v in opts.items():
+            if k.startswith("@include"):
+                rel=v.replace("#@#",str(ROOT / "@Resources")+"/").replace("#CURRENTPATH#",str(skin_path)+"/")
+                inc=Path(rel.replace("\\","/"))
+                assert inc.is_file(), (path,name,inc)
+                yield from expanded(inc, active|{path}, skin_path)
+
+def check(path):
+    sections={}
+    for name,opts in expanded(path,set(),path.parent):
+        key=name.lower()
+        if key in sections:
+            assert key=="variables",(path,name)
+            sections[key].update(opts)
+        else: sections[key]=opts
+    variables=sections["variables"]
+    for name, opts in sections.items():
+        assert not ("measure" in opts and "meter" in opts),(path,name)
+        for key,value in opts.items():
+            for var in VARIABLE.findall(value):
+                assert var.lower() in variables or var.lower() in {"@","currentpath","crlf"}, (path,name,key,var)
+            if key=="meterstyle":
+                for style in value.split("|"):
+                    assert style.lower() in sections,(path,name,style)
+            if re.fullmatch(r"measurename\d*",key):
+                assert value.lower() in sections and "measure" in sections[value.lower()],(path,name,value)
+        if "meter" in opts and name!="meterpanel" and "probe" not in name:
+            assert "meterstyle" in opts,(path,name)
+    assert "stylecard" in sections and "styleh1" in sections
+    assert "meterpanel" in sections and sections["meterpanel"]["meterstyle"]=="stylePanel"
+    if path.parent.name=="NetworkAdvanced":
+        for i in range(1,9):
+            p=f"adapter{i}"
+            for suffix in ("in","out","alias","ip","gateway","status","rxspeed","txspeed","ping"):
+                assert sections[p+suffix]["disabled"]=="1",(p,suffix)
+            for suffix in ("background","headerdivider","footerdivider","upvalue","downvalue"):
+                assert "meter" in sections[p+suffix],(p,suffix)
+        assert not any(re.match(r"adapter(?:9|1\d)",n) for n in sections)
+    else:
+        assert not any(o.get("measure","").lower()=="script" for o in sections.values())
+    return sum("meter" in v for v in sections.values()),sum("measure" in v for v in sections.values())
+
+if __name__ == "__main__":
+    files=sorted(ROOT.glob("*/*.ini"))
+    assert len(files)==8, files
+    for path in files:
+        meters,measures=check(path)
+        print(f"{path.relative_to(ROOT)}: {meters} meters, {measures} measures")
+    print("Static configuration checks passed")

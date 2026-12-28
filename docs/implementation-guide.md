@@ -18,8 +18,8 @@ The repository root represents the installed `Techzilla` skin directory. Keep th
 Techzilla/
   @Resources/
     Background.png
-    Theme.inc         # planned shared visual tokens
-    Styles.inc        # planned reusable semantic styles
+    Theme.inc         # shared visual tokens
+    Styles.inc        # reusable semantic styles
     ... shared assets and includes
   Clock/
   Disk/
@@ -36,7 +36,7 @@ Techzilla/
 
 - Each loadable skin or variant has its own INI. Keep common resources in the suite-level `@Resources` directory; organize into sensible subdirectories as shared and module-specific resources grow.
 - Use `#@#` for shared resources and `#CURRENTPATH#` for files relative to the current skin. Never hard-code a user's installation or Windows profile path.
-- Introduce and adopt the shared `@Resources\Theme.inc` and `@Resources\Styles.inc` files as modules are refactored. These are the suite-wide visual contract; do not duplicate shared styling in each module. Avoid relocating existing resources or editing existing skins during a documentation-only change.
+- Use the shared `@Resources\Theme.inc` and `@Resources\Styles.inc` files as modules are refactored. These are the suite-wide visual contract; do not duplicate shared styling in each module. Avoid relocating existing resources or editing existing skins during a documentation-only change.
 - Keep user-configurable options in a clear Variables section or documented settings include. Keep transient state in memory.
 - Use descriptive names for measures, meters, styles, groups, variables and helper functions. Prefer `measurePublicIPv4`, `meterTitle`, `styleLabel` and `Adapter1Traffic` over unexplained abbreviations such as `C1`. Preserve existing public setting names when practical.
 - Use stable section ordering: Rainmeter and Metadata, Variables/includes, measures, styles/templates, then meters. Use comments to explain non-obvious constraints, units, dependencies and data flow.
@@ -53,7 +53,7 @@ The names and responsibilities of the shared files are standard:
 
 Every new or intentionally refactored module should include both files. Keep module-specific settings in the skin or a module-specific include. Define reusable styles through semantic roles (for example, `styleH1`, `styleH2`, `styleLabel`, `styleValue`, `styleSecondary`, `styleMetric`, `styleDivider`, `styleCard`, `styleTreeConnector`) rather than visual descriptions or device-specific names. Keep positions, dimensions and content binding in the skin's component definitions, using the shared geometry variables. Where common component definitions are genuinely repeated, introduce static component includes without bloating simple skins.
 
-The code below is an illustrative subset of the planned files, not a declaration that the includes have already been created.
+The code below is an illustrative subset of the shared files. The actual includes are authoritative for the implemented values.
 
 `Theme.inc`:
 ```ini
@@ -143,7 +143,7 @@ For variable-size collections, use bounded reusable sections and runtime state a
 
 Use the smallest sensible meter count without sacrificing independent formatting or allowed per-value tooltips. For example, paired multiline text columns can be useful for simple homogeneous rows, but separate meters are justified when individual alignment, styles or truncation tooltips are required. Avoid a large matrix of unnecessary duplicate meters.
 
-If repetition cannot be expressed cleanly through the supported INI constructs, a deterministic development-time generator may produce an include committed alongside its source. Ordinary skin load, refresh, discovery and update must not generate or rewrite configuration files, change source files, or trigger a skin reload to restructure the layout.
+If repetition cannot be expressed cleanly through the supported INI constructs, a deterministic development-time generator may produce an include committed alongside its source. NetworkAdvanced uses `tools/generate_adapter_slots.py` to produce two static includes (measures and meters) with eight slots; the generator is not a runtime dependency. Ordinary skin load, refresh, discovery and update must not generate or rewrite configuration files, change source files, or trigger a skin reload to restructure the layout.
 
 ## 5. Collection and update policy
 
@@ -190,9 +190,11 @@ Each metric must have a defined scope, unit and source. Avoid treating a missing
 - Do not sum per-adapter counters when they can represent the same traffic through a VPN and its physical transport.
 - Native PingPlugin cannot bind a probe to its source interface. Display gateway RTT on an adapter card only when the route to that gateway is verified to use that adapter; invalidate or revalidate on relevant changes. Otherwise show N/A or omit the row as appropriate. Do not claim IPv6 gateway RTT until the actual probe supports it.
 - Refresh Interfaces is a context-menu action. Use only truncation tooltips described in the visual guide.
-- The initial 12-slot, Lua-heavy NetworkAdvanced implementation and its README are provisional. The rules above supersede that prototype as the intended refactor direction; this document itself does not change its behavior.
+- The eight-slot refactor supersedes the initial 12-slot prototype. Its inventory protocol is NETADV2; install the new PowerShell and Lua files together. See the module README for remaining source and runtime limitations.
 
 ## 8. Validation and change review
+
+Repository checks: `python tools/generate_adapter_slots.py --check`, `python tests/check_configuration.py`, and `lua tests/network_layout_mock.lua` (or `luatex --luaonly`). These are static and mocked-controller checks only.
 
 Before merging a functional change:
 

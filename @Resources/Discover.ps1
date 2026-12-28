@@ -110,7 +110,6 @@ try {
                 $firstGlobal = $v6 | Where-Object { $_.Category -eq 'global' } | Select-Object -First 1
                 if ($firstGlobal) { $v6Display += $firstGlobal.Address }
             }
-            $allV6 = @($v6 | ForEach-Object Address)
             $gateways = @($props.GatewayAddresses | ForEach-Object { $_.Address.ToString() } | Where-Object { $_ -notin @('0.0.0.0','::') } | Select-Object -Unique)
             $gw4 = @($gateways | Where-Object { $_ -notmatch ':' })
             $gw6 = @($gateways | Where-Object { $_ -match ':' })
@@ -118,23 +117,22 @@ try {
             $pingEligible = if ($chosen -and (BestRouteIndex $chosen) -eq $idx) { 1 } else { 0 }
             $macRaw = $ni.GetPhysicalAddress().GetAddressBytes()
             $mac = ($macRaw | ForEach-Object { $_.ToString('X2') }) -join ':'
-            $dns = @($props.DnsAddresses | ForEach-Object { $_.ToString() })
             $items += [PSCustomObject]@{
                 Index=$idx; Guid=$ni.Id; Alias=$alias; Model=$description; Kind=$kind
                 Primary=([int]($idx -eq $primary)); IPv4=($v4 -join ';')
-                IPv6=($v6Display -join ';'); AllIPv6=($allV6 -join ';')
+                IPv6=($v6Display -join ';')
                 Gateway4=($gw4 -join ';'); Gateway6=($gw6 -join ';')
-                Ping=$pingEligible; MAC=$mac; DNS=($dns -join ';')
+                Ping=$pingEligible; MAC=$mac
             }
         } catch {
-            # A device can disappear during enumeration. The next refresh retries.
-            continue
+            # Reject a partial snapshot; the skin retains the previous valid inventory.
+            throw
         }
     }
-    Emit @('NETADV1')
+    Emit @('NETADV2')
     foreach ($i in ($items | Sort-Object @{Expression='Primary';Descending=$true}, Alias, Index)) {
         Emit @('IF', $i.Index, $i.Guid, $i.Alias, $i.Model, $i.Kind, $i.Primary,
-            $i.IPv4, $i.IPv6, $i.AllIPv6, $i.Gateway4, $i.Gateway6, $i.Ping, $i.MAC, $i.DNS)
+            $i.IPv4, $i.IPv6, $i.Gateway4, $i.Gateway6, $i.Ping, $i.MAC)
     }
     Emit @('END')
 } catch {

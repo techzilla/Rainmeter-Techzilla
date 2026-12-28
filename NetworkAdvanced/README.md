@@ -1,72 +1,62 @@
-# NetworkAdvanced for Rainmeter
+# NetworkAdvanced
 
-A standalone Network skin based on the agreed stacked-card layout. It does not replace or modify any existing Network or WiFi skin. The original user-supplied Rainmeter Network skin (author poiru) was the functional reference; no original images are required.
+The Techzilla NetworkAdvanced variant shows module-wide Internet connectivity information and a separate card for each eligible connected adapter. It follows the suite's [visual style guide](../docs/style-guide.md) and [implementation guide](../docs/implementation-guide.md).
 
-## Installation
+## Installation and operation
 
-1. Save the ZIP locally. If Windows marks the downloaded ZIP as blocked, review its contents/source and use Properties → Unblock for the ZIP before extracting, if appropriate.
-2. Extract the **NetworkAdvanced** directory into your Rainmeter **Skins** folder (normally `%USERPROFILE%\Documents\Rainmeter\Skins\`). Use the configured Skins directory if it differs.
-3. Refresh Rainmeter's Manage dialog, expand NetworkAdvanced, and load `Network.ini`.
-4. The first adapter discovery can take a few seconds. Click the NETWORK heading to request a fresh inventory immediately.
+Install the complete Techzilla suite into Rainmeter's Skins directory, keeping `Techzilla/@Resources` in place. Load `Techzilla/NetworkAdvanced/NetworkAdvanced.ini`. Use **Refresh Interfaces** in the skin's Rainmeter context menu to force a new inventory. The heading is not clickable.
 
-This is a ZIP for manual installation, not an .rmskin installer. The skin is self-contained. No third-party plugins, external service, administrator access, or persistent helper process are required. Windows PowerShell 5.1 and its built-in networking cmdlets, and modern Rainmeter (4.5/5.x), are the intended environment.
+Rainmeter 4.5+ syntax and Windows PowerShell 5.1 are retained. No new custom plugin, persistent helper process, administrator access or runtime generator is required. Reviewed downloaded scripts may need to be unblocked under the applicable Windows policy; do not change the global execution policy or circumvent organization-managed policy.
 
-## Display
+## Display and data ownership
 
-- Global: public IPv4 (AWS checkip), public IPv6 (ipify IPv6-only endpoint), and ICMP internet RTT (IPv4, default 1.1.1.1).
-- Each connected meaningful interface: Windows alias, adapter description, Ethernet negotiated link speed, local IPv4/IPv6 addresses, MAC, gateway(s), qualified gateway RTT, and colored native upload/download values at the bottom.
-- Default route to the chosen IPv4 internet target first; others sorted by alias when discovery runs.
-- Wi-Fi wireless PHY, band, channel and negotiated wireless rates are intentionally left to the separate WiFi skin.
-- Long IPv6 addresses are abbreviated visually; hover over the value or model for full addresses and other details. DNS and adapter identifiers are in the model tooltip.
-- Physical interfaces and common VPN interfaces are included by default. Disconnected, loopback and common virtual infrastructure interfaces are excluded. Alias regex overrides allow unusual adapters to be included or omitted.
+- Public IPv4 and IPv6 and Internet RTT appear once, at the top of the panel.
+- Each card shows the Windows alias and hardware description, Ethernet link speed (asymmetric rates are labeled RX/TX), local IPv4/IPv6, MAC, gateway addresses and qualified gateway RTT when relevant. The mandatory header/body and body/footer dividers frame all cards. Native upload/download measurements appear in the footer.
+- Eight reusable adapter slots are assigned by GUID and displayed in route-priority/alias order. If there are more than eight eligible interfaces, the skin explicitly reports how many are shown. The card row limit is five IPv4 addresses, four IPv6 addresses, one gateway of each family and an explicit count of additional addresses. Routine link-local and temporary IPv6 clutter is suppressed; a global randomized address may be shown if no non-random global address is available, without claiming stability.
+- The default display includes physical adapters and meaningful connected VPN adapters. Common virtual infrastructure is filtered unless explicitly included.
+- Tooltips contain only the full text of the specific truncated title, description, IPv6 address or asymmetric speed value; no hidden inventory, DNS, GUIDs, indexes or route explanations.
+- Wireless-specific details and negotiated wireless rates belong to WiFi. Physical and VPN traffic may overlap; do not sum them.
 
 ## Update policy
 
-| Function | Mechanism | Default interval |
+| Function | Method | Default |
 | --- | --- | --- |
-| Traffic (bytes/sec per interface) | Built-in NetIn / NetOut | 1 s |
-| Native adapter state, IP, gateway and Ethernet speed | SysInfo | 5 s |
-| Internet and eligible gateway ICMP | Bundled PingPlugin | 5 s |
-| Inventory, all addresses, MAC, device model and route eligibility | RunCommand → short-lived PowerShell | 300 s |
+| Adapter traffic | NetIn / NetOut | 1 s |
+| Native adapter status/address/link speed | SysInfo | 5 s |
+| Internet and eligible IPv4 gateway ICMP | PingPlugin | 5 s |
+| Windows inventory + route eligibility | RunCommand / PowerShell | 300 s, startup, changes, manual |
 | Public addresses | WebParser | 900 s |
-| Layout and changed values | Built-in Lua | In-process, 1 s; rearranges on successful discovery |
 
-PowerShell runs once on load, then approximately every five minutes, or earlier if native measurements detect a change in a known adapter or Rainmeter's Best adapter. A 15-second automatic cooldown and seven-second settling window avoid repeated launches. An unknown newly connected secondary adapter that doesn't change a monitored signature is discovered on the next periodic scan, or by clicking the title.
+The Lua controller runs in-process. It assigns native targets by current interface index, preserves the GUID-to-slot association, and supplies card origins, row counts and text. Styles and coordinates remain in static INI. Layout is updated on discovery or invalidation, not rebuilt every second; traffic meters are directly bound to native counters. No files are rewritten and no skin refresh is triggered at runtime. Inactive slots' native measures are disabled. Changed native signatures invalidate old gateway eligibility and pause adapter traffic until discovery confirms the inventory. A failed scan retains the previous cards marked stale, with live interface data unavailable. A successful empty inventory removes the cards.
 
-The inventory uses a Windows-supplied interface index to target native measures and retains slot assignments by adapter GUID between scans. Static meter elements are updated when required instead of being recalculated each second.
+## Settings
 
-## Configuration
+Edit Variables in NetworkAdvanced.ini and refresh the skin.
 
-Edit the Variables section of Network.ini and refresh the skin:
+- `DiscoverySeconds=300`: periodic inventory interval (minimum 60).
+- `ChangeCooldownSeconds=15`: automatic launch cooldown (minimum 10).
+- `InternetTarget=1.1.1.1`: literal IPv4 ICMP destination. The Windows route lookup uses the same destination.
+- `IncludeVpn=1`, `IncludeVirtual=0`: eligible connected interface categories.
+- `IncludeAliasRegex=(?!)`: explicitly include a connected alias, overriding normal exclusions.
+- `ExcludeAliasRegex`: case-insensitive exclusion for aliases/description.
+- `IPv4URL`, `IPv6URL`: HTTPS endpoints for externally observed addresses. No local inventory is uploaded to these endpoints.
 
-- `DiscoverySeconds=300`: periodic inventory interval (minimum 60); 600 or 900 is also reasonable.
-- `ChangeCooldownSeconds=15`: minimum interval between automatic discovery launches (minimum 10).
-- `InternetTarget=1.1.1.1`: IPv4 ICMP target. Use a literal IPv4 address so Windows' route lookup uses the same destination as the ping.
-- `IncludeVpn=1`: include common connected VPN/PPP/tunnel adapters.
-- `IncludeVirtual=0`: permit nonphysical adapters in addition to physical and VPN adapters when set to 1; the exclusion regex still applies.
-- `IncludeAliasRegex=(?!)`: explicitly include selected connected aliases, overriding default virtual and exclusion filters. Example: `^vEthernet \(Default Switch\)$`.
-- `ExcludeAliasRegex`: case-insensitive PowerShell expression matching aliases or descriptions (unless explicitly included).
-- `IPv4URL`, `IPv6URL`: public-address endpoints. These send HTTPS requests to the named services, not adapter inventory.
+## Limitations
 
-The current layout has 12 reusable interface-card slots, at most five IPv4 and four IPv6 address rows per card, with overflow indicated and all discovered addresses available in tooltips. Ordering and card visibility are dynamic within that capacity. The 280-pixel width is intentional to fit MAC addresses and traffic values; it replaces the narrower original background with native rounded Shape meters.
+- PingPlugin uses the system's selected route; it cannot bind source interfaces. Gateway RTT is enabled only when Windows reports the first IPv4 gateway route through that card's interface, and is invalidated on known relevant changes. Routing changes not visible to monitored signatures may be detected at the next inventory. IPv6-only gateway RTT is unavailable.
+- Public IP results are externally observed egress addresses and may reflect NAT or VPNs; the 15-minute interval means they can lag connection changes.
+- Per-adapter rates include LAN and WAN traffic. Negotiated Ethernet capacity is not throughput.
+- Newly connected secondary adapters which do not change a monitored signature appear on the next periodic scan or manual refresh.
+- Rendering and Windows API behavior require a local Rainmeter smoke test. The repository has static and mocked-controller validation; these do not substitute for Windows testing.
 
-## Accuracy and known limitations
+## Developer notes
 
-- Rainmeter's PingPlugin does not select a source interface. Gateway RTT is only enabled when Windows reports a route to the first IPv4 gateway through that adapter at inventory time; otherwise N/A is shown. It is a system-routed ping, not a source-bound measurement. IPv6-only gateway RTT is not implemented. Routing can change between inventories.
-- Public addresses report externally observed egress, which may be affected by VPNs, proxies and NAT. IPv6 is N/A where the IPv6-only endpoint cannot be reached. Native WebParser values refresh every 15 minutes, so public addresses may lag a connection change.
-- The native traffic measures report all traffic on each adapter, not internet-only traffic. Rates are not summed across cards because VPN and physical traffic can overlap.
-- Link-local IPv6 is available in tooltips. Because Windows' exposed suffix-origin flag alone cannot reliably identify all stable versus temporary randomized IPv6 addresses, the display favors non-random global addresses and ULAs; if no non-random global address exists, it displays one available global address without claiming it is stable.
-- Subnet prefix details and per-link Wi-Fi/MLO information are outside this skin.
-- This was validated with a mocked Lua/Rainmeter environment and ZIP/INI structural checks, not on a live Windows/Rainmeter installation. PowerShell Windows networking calls and actual Rainmeter rendering still need a local smoke test.
+`AdapterMeasures.inc` and `AdapterMeters.inc` are generated from `tools/generate_adapter_slots.py` and committed. This preserves the existing Rainmeter 4.5 compatibility baseline without needing 5.x-only inheritance. Run the generator only for development changes, and run `python tools/generate_adapter_slots.py --check` to verify deterministic output. Shared theme and role styles are in `@Resources/Theme.inc` and `@Resources/Styles.inc`.
 
-## Diagnostics
+The read-only PowerShell inventory emits a versioned, tab-separated NETADV2 response (header `NETADV2`, 13-field interface records, terminator `END`). Incomplete, malformed and duplicate records are rejected; a successful empty inventory is distinct from failure. The previous NETADV1 protocol is replaced; update the script and Lua controller together.
 
-If no cards appear, click NETWORK to retry and inspect Rainmeter's log (About → Log). The skin intentionally uses process-scoped RemoteSigned for the helper, not a system execution-policy change; restrictive enterprise policy can prevent script execution. Do not override organization-managed policy.
-
-For a direct read-only inventory test on a trusted installation, open Windows PowerShell in the skin directory and run:
-
+Direct smoke test from the Techzilla directory:
 ```powershell
 & ".\@Resources\Discover.ps1"
 ```
-
-Expected first and last lines are NETADV1 and END. Intermediate IF records describe the adapters.
+The expected first and last lines are NETADV2 and END. Treat interface output as private diagnostic data.
