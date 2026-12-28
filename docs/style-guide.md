@@ -99,7 +99,7 @@ The panel is the root surface for one loadable skin. It has a header and a body.
 
 Compact skins use the familiar Illustro geometry and can retain the shared `#@#Background.png`. A single panel may contain multiple vertically arranged groups, cards or a tree. Panel-wide measurements precede instance-level measurements. Do not turn each detected device into its own independent skin, tab or page when multiple devices can be shown together.
 
-Keep a stable panel width, allow height to grow or shrink with content, and omit space for hidden rows and inactive instances. Different panel widths are appropriate when needed for the information; prefer the shared width presets rather than custom per-module dimensions.
+Keep a stable panel width, allow height to grow or shrink with content, and omit space for hidden rows and inactive instances. All panels use the same shared `PanelWidth` token so the suite aligns vertically. Change the suite-wide width in Theme.inc and refresh all skins; individual modules must not override it.
 
 ### Card
 
@@ -150,12 +150,11 @@ Each disk is a card; the associated volumes are child nodes. The horizontal divi
 
 ### Shared geometry
 
-Use named geometry tokens. The starting presets below preserve the existing compact skin geometry and the approved Network appearance. The new spacing/indentation defaults are starting values to be checked together at implementation time, not new requirements for an immediate legacy migration.
+Use named geometry tokens. The default width preserves the approved Network appearance while aligning all panel edges. The new spacing/indentation defaults are starting values to be checked together at implementation time, not new requirements for an immediate legacy migration.
 
 | Token | Starting value (logical units) | Purpose |
 | --- | ---: | --- |
-| PanelWidthCompact | 210 | Nominal compact-panel width |
-| PanelWidthCard | 280 | Card-based panel width |
+| PanelWidth | 280 | Common panel width across every skin |
 | PanelRadius | 9 | Rounded panel surface |
 | PanelPadding | 10 | Compact content inset |
 | PanelTitleY | 10 | Title top position |
@@ -171,7 +170,7 @@ Use named geometry tokens. The starting presets below preserve the existing comp
 | TreeIndent | 14 | Indentation per depth |
 | TreeConnectorThickness | 1 | Branch connector stroke |
 
-In the legacy 210-unit layout, content edges are 10 and 200; in the 280-unit card layout, content edges are 20 and 260. Preserve visually centered titles; calculate edges and positions from the chosen width and padding. Use the shared row pitch and stretch/allocate space when a larger font requires it. Do not reduce font sizes to fit unbounded text; use the truncation policy in the next section.
+At the default 280-unit width, compact content edges are 10 and 270; card content edges are 20 and 260. Every panel title is centered at 140. Calculate edges and positions from the common width and the applicable padding. Use the shared row pitch and stretch/allocate space when a larger font requires it. Do not reduce font sizes to fit unbounded text; use the truncation policy in the next section.
 
 ## 5. Values and information density
 

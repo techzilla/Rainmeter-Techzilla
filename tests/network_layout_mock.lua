@@ -21,7 +21,11 @@ function SKIN:GetMeter(name)
     assert(known[name],"unknown meter "..name)
     return {GetW=function() return zeroWidth and 0 or #(opts[name..":Text"] or "")*7 end}
 end
-function SKIN:GetVariable(name,default) return vars[name] or default end
+local widthRead = false
+function SKIN:GetVariable(name,default)
+    if name=='PanelWidth' then widthRead=true end
+    return vars[name] or default
+end
 function SKIN:Bang(cmd,a,b,c)
     if cmd=='!CommandMeasure' then runs=runs+1
     elseif cmd=='!SetOption' then assert(known[a],a); opts[a..":"..b]=c
@@ -73,6 +77,7 @@ local function loadRainmeterScript(path)
 end
 loadRainmeterScript('@Resources/Layout.lua')
 Initialize()
+assert(widthRead,'Layout must use the common PanelWidth token')
 assert(Update()==0 and runs==1,"startup inventory")
 RequestDiscovery(true); assert(runs==1,"prevent overlap")
 assert(discover(a,b)==2)

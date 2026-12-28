@@ -18,7 +18,8 @@ Techzilla - installation and maintenance
    No global execution-policy change, elevation or persistent process is needed.
 
 All modules use shared Theme.inc and Styles.inc. Edit those files and refresh
-   affected skins to change fonts, colors, or common geometry. The former
+   affected skins to change fonts, colors, or common geometry. PanelWidth
+   in Theme.inc sets the equal width of every panel. The former
    Background.png is retained for compatibility but the migrated modules use
    native rounded Shape surfaces. See docs/style-guide.md.
 

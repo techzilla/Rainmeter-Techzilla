@@ -47,6 +47,10 @@ def check(path):
             sections[key].update(opts)
         else: sections[key]=opts
     variables=sections["variables"]
+    assert sections["rainmeter"]["skinwidth"]=="#PanelWidth#", path
+    assert variables["panelwidth"]==dict(raw_sections(ROOT / "@Resources" / "Theme.inc"))["Variables"]["panelwidth"], path
+    assert not any("panelwidth" in o for n,o in raw_sections(path) if n.lower()=="variables"), path
+    assert "panelwidthcompact" not in variables and "panelwidthcard" not in variables, path
     for name, opts in sections.items():
         assert not ("measure" in opts and "meter" in opts),(path,name)
         for key,value in opts.items():

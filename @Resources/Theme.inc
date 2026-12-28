@@ -15,8 +15,8 @@ ColorDivider=255,255,255,24
 ColorTreeConnector=255,255,255,48
 ColorUpload=232,184,121,255
 ColorDownload=137,200,170,255
-PanelWidthCompact=210
-PanelWidthCard=280
+; One width for every skin (logical units).
+PanelWidth=280
 PanelRadius=9
 PanelPadding=10
 PanelTitleY=10

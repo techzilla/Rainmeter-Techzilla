@@ -63,7 +63,7 @@ FontSizeH2=10
 FontSizeBody=10
 ColorText=255,255,255,220
 ColorDivider=255,255,255,24
-PanelWidthCompact=210
+PanelWidth=280
 PanelTitleY=10
 DividerThickness=1
 ```
@@ -103,12 +103,12 @@ AccurateText=1
 [meterTitle]
 Meter=String
 MeterStyle=styleH1
-X=(#PanelWidthCompact# / 2)
+X=(#PanelWidth# / 2)
 Y=#PanelTitleY#
 Text=System
 ```
 
-The snippet illustrates composition, not the complete geometry or styles. The example uses the compact width and title-position tokens; a complete skin also declares its background and body. Rainmeter 5.x skins may use `@Inherit` for comparable reuse. All includes load into the individual skin at startup/refresh; they are not process-wide mutable variables. Refresh the affected skins after modifying shared style files. Do not implement a Lua styling engine, dynamically rewrite the theme or require a custom plugin for ordinary theme sharing.
+The snippet illustrates composition, not the complete geometry or styles. The example uses the common panel width and title-position tokens; a complete skin also declares its background and body. Rainmeter 5.x skins may use `@Inherit` for comparable reuse. All includes load into the individual skin at startup/refresh; they are not process-wide mutable variables. Refresh the affected skins after modifying shared style files. Do not implement a Lua styling engine, dynamically rewrite the theme or require a custom plugin for ordinary theme sharing.
 
 Define visual regions and their required separators declaratively. A panel header has spacing rather than a mandatory divider. Card headers and bodies are always separated by a shared divider; a card footer and its preceding divider appear or disappear together. For tree layouts, define the node and connector meters in INI; Lua may supply node depth, sibling/last-child flags, connector extents, row positions and visible counts as necessary. Use native Shape meters or suitably sized Image meters with SolidColor for connectors and dividers. Logical grouping is not a requirement to create extra Rainmeter meters, section containers or nested surfaces.
 
