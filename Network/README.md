@@ -1,10 +1,10 @@
-# NetworkAdvanced
+# Network
 
-The Techzilla NetworkAdvanced variant shows module-wide Internet connectivity information and a separate card for each eligible connected adapter. It follows the suite's [visual style guide](../docs/style-guide.md) and [implementation guide](../docs/implementation-guide.md).
+The Techzilla Network module shows module-wide Internet connectivity information and a separate card for each eligible connected adapter. It follows the suite's [visual style guide](../docs/style-guide.md) and [implementation guide](../docs/implementation-guide.md).
 
 ## Installation and operation
 
-Install the complete Techzilla suite into Rainmeter's Skins directory, keeping `Techzilla/@Resources` in place. Load `Techzilla/NetworkAdvanced/NetworkAdvanced.ini`. Use **Refresh Interfaces** in the skin's Rainmeter context menu to force a new inventory. The heading is not clickable.
+Install the complete Techzilla suite into Rainmeter's Skins directory, keeping `Techzilla/@Resources` in place. Load `Techzilla/Network/Network.ini`. Use **Refresh Interfaces** in the skin's Rainmeter context menu to force a new inventory. The heading is not clickable. This replaces both the original compact Network skin and the former NetworkAdvanced configuration. Unload any previously loaded NetworkAdvanced skin before updating; if installing by copying files rather than Git, remove its obsolete directory after backing up.
 
 Rainmeter 4.5+ syntax and Windows PowerShell 5.1 are retained. No new custom plugin, persistent helper process, administrator access or runtime generator is required. Reviewed downloaded scripts may need to be unblocked under the applicable Windows policy; do not change the global execution policy or circumvent organization-managed policy.
 
@@ -31,7 +31,7 @@ The Lua controller runs in-process. It assigns native targets by current interfa
 
 ## Settings
 
-Edit Variables in NetworkAdvanced.ini and refresh the skin.
+Edit Variables in Network.ini and refresh the skin.
 
 - `DiscoverySeconds=300`: periodic inventory interval (minimum 60).
 - `ChangeCooldownSeconds=15`: automatic launch cooldown (minimum 10).
@@ -43,7 +43,7 @@ Edit Variables in NetworkAdvanced.ini and refresh the skin.
 
 ## Limitations
 
-- PingPlugin uses the system's selected route; it cannot bind source interfaces. Gateway RTT is enabled only when Windows reports the first IPv4 gateway route through that card's interface, and is invalidated on known relevant changes. Routing changes not visible to monitored signatures may be detected at the next inventory. IPv6-only gateway RTT is unavailable.
+- PingPlugin uses the system's selected route; it cannot bind source interfaces. Gateway RTT (the gateway ping round-trip time in milliseconds) is enabled only when Windows reports the first IPv4 gateway route through that card's interface, and is invalidated on known relevant changes. Routing changes not visible to monitored signatures may be detected at the next inventory. A timed-out IPv4 probe displays Timeout; unverified routes and IPv6-only gateway RTT display N/A.
 - Public IP results are externally observed egress addresses and may reflect NAT or VPNs; the 15-minute interval means they can lag connection changes.
 - Per-adapter rates include LAN and WAN traffic. Negotiated Ethernet capacity is not throughput.
 - Newly connected secondary adapters which do not change a monitored signature appear on the next periodic scan or manual refresh.

@@ -6,9 +6,9 @@ local function inventoryFile(name)
         if s then known[s]=true end
     end
 end
-inventoryFile("NetworkAdvanced/NetworkAdvanced.ini")
-inventoryFile("NetworkAdvanced/AdapterMeasures.inc")
-inventoryFile("NetworkAdvanced/AdapterMeters.inc")
+inventoryFile("Network/Network.ini")
+inventoryFile("Network/AdapterMeasures.inc")
+inventoryFile("Network/AdapterMeters.inc")
 local function getMeasure(name)
     assert(known[name], "unknown measure "..name)
     local m=measures[name] or {}
@@ -58,6 +58,25 @@ assert(opts['Adapter1Model:ToolTipText']~='' and opts['Adapter2Model:ToolTipText
 assert(opts['Adapter1Value2:ToolTipText']=='')
 assert(opts['Adapter1Value3:ToolTipText']~='')
 assert(tonumber(vars.Adapter2Y)>tonumber(vars.Adapter1Y))
+-- Ensure the gateway RTT row is visible, routed to the expected target, and
+-- reports actual ping results (including a failed or ineligible probe).
+local function gatewayValue(slot)
+    for r=1,15 do
+        local p='Adapter'..slot
+        if visible[p..'Label'..r] and opts[p..'Label'..r..':Text']=='Gateway RTT' then
+            return opts[p..'Value'..r..':Text']
+        end
+    end
+    error('missing gateway RTT row for slot '..slot)
+end
+assert(opts['Adapter1Ping:DestAddress']=='192.168.1.1')
+measures.Adapter1Ping={n=3}
+for i=1,7 do Update() end
+assert(gatewayValue(1)=='3 ms' and gatewayValue(2)=='N/A')
+measures.Adapter1Ping={n=-1}
+Update()
+assert(gatewayValue(1)=='Timeout')
+measures.Adapter1Ping={n=3}
 assert(discover(b,a)==2 and opts['Adapter1Title:Text']=='Ethernet 2' and tonumber(vars.Adapter1Y)>tonumber(vars.Adapter2Y))
 -- Establish native signatures, then simulate a change. Old routing and rates must be invalidated.
 for i=1,15 do Update() end
@@ -78,4 +97,4 @@ assert(opts['meterNotice:Text']=='Showing 8 of 9 interfaces')
 assert(visible.Adapter8Background)
 assert(discover()==0 and opts['meterNotice:Text']=='No connected matching interfaces')
 assert(not visible.Adapter8Background and not enabled.Adapter8Traffic)
-print('NetworkAdvanced mock checks passed')
+print('Network mock checks passed')

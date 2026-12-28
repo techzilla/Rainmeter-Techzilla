@@ -61,7 +61,7 @@ def check(path):
             assert "meterstyle" in opts,(path,name)
     assert "stylecard" in sections and "styleh1" in sections
     assert "meterpanel" in sections and sections["meterpanel"]["meterstyle"]=="stylePanel"
-    if path.parent.name=="NetworkAdvanced":
+    if path.parent.name=="Network":
         for i in range(1,9):
             p=f"adapter{i}"
             for suffix in ("in","out","alias","ip","gateway","status","rxspeed","txspeed","ping"):
@@ -75,7 +75,7 @@ def check(path):
 
 if __name__ == "__main__":
     files=sorted(ROOT.glob("*/*.ini"))
-    assert len(files)==8, files
+    assert len(files)==7, files
     for path in files:
         meters,measures=check(path)
         print(f"{path.relative_to(ROOT)}: {meters} meters, {measures} measures")

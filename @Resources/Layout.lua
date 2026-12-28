@@ -1,4 +1,4 @@
--- NetworkAdvanced state controller. Lua 5.1-compatible.
+-- Network state controller. Lua 5.1-compatible.
 -- INI owns style, geometry formulas, meters, groups and native measure bindings.
 local MAX_ADAPTERS, MAX_ROWS = 8, 15
 local cards, ordered, options, visibility, previous = {}, {}, {}, {}, {}
@@ -192,7 +192,7 @@ function OnDiscovery()
         invalidate()
         notice=#ordered>0 and 'Adapter inventory stale' or 'Interface discovery failed'
         nextDue=tick+math.min(interval,60)
-        if lastError~=err then SKIN:Bang('!Log','NetworkAdvanced: '..err,'Warning'); lastError=err end
+        if lastError~=err then SKIN:Bang('!Log','Network: '..err,'Warning'); lastError=err end
         return
     end
     local keep,desired,order={},{},{}

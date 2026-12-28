@@ -25,7 +25,6 @@ Techzilla/
   Disk/
   GPU/
   Network/
-  NetworkAdvanced/
   System/
   Wifi/
   docs/
@@ -143,7 +142,7 @@ For variable-size collections, use bounded reusable sections and runtime state a
 
 Use the smallest sensible meter count without sacrificing independent formatting or allowed per-value tooltips. For example, paired multiline text columns can be useful for simple homogeneous rows, but separate meters are justified when individual alignment, styles or truncation tooltips are required. Avoid a large matrix of unnecessary duplicate meters.
 
-If repetition cannot be expressed cleanly through the supported INI constructs, a deterministic development-time generator may produce an include committed alongside its source. NetworkAdvanced uses `tools/generate_adapter_slots.py` to produce two static includes (measures and meters) with eight slots; the generator is not a runtime dependency. Ordinary skin load, refresh, discovery and update must not generate or rewrite configuration files, change source files, or trigger a skin reload to restructure the layout.
+If repetition cannot be expressed cleanly through the supported INI constructs, a deterministic development-time generator may produce an include committed alongside its source. Network uses `tools/generate_adapter_slots.py` to produce two static includes (measures and meters) with eight slots; the generator is not a runtime dependency. Ordinary skin load, refresh, discovery and update must not generate or rewrite configuration files, change source files, or trigger a skin reload to restructure the layout.
 
 ## 5. Collection and update policy
 
@@ -179,7 +178,7 @@ Prefer native formatting of directly bound values. In Lua, compare previous stat
 
 Each metric must have a defined scope, unit and source. Avoid treating a missing sensor reading as confirmed zero, substituting a plausible value for unavailable data, conflating negotiated capacity with actual throughput, or labeling a system-routed measurement as interface-bound. If a source cannot support a claimed distinction, qualify the result or omit the metric.
 
-### NetworkAdvanced: agreed refactor direction
+### Network: implementation standards
 
 - Use eight reusable adapter slots, `Adapter1`–`Adapter8`, identified internally by Windows interface GUID; bind native measures to the current supported interface identifier. Do not display slot numbers as interface names.
 - Show all eligible connected interfaces simultaneously. Default to physical and meaningful VPN interfaces; exclude unrelated virtual infrastructure interfaces (WSL, Hyper-V, Docker, etc.) unless explicitly included. Use deterministic ordering: primary route for the chosen IPv4 target first, then alias. Show overflow explicitly.
@@ -190,7 +189,7 @@ Each metric must have a defined scope, unit and source. Avoid treating a missing
 - Do not sum per-adapter counters when they can represent the same traffic through a VPN and its physical transport.
 - Native PingPlugin cannot bind a probe to its source interface. Display gateway RTT on an adapter card only when the route to that gateway is verified to use that adapter; invalidate or revalidate on relevant changes. Otherwise show N/A or omit the row as appropriate. Do not claim IPv6 gateway RTT until the actual probe supports it.
 - Refresh Interfaces is a context-menu action. Use only truncation tooltips described in the visual guide.
-- The eight-slot refactor supersedes the initial 12-slot prototype. Its inventory protocol is NETADV2; install the new PowerShell and Lua files together. See the module README for remaining source and runtime limitations.
+- The eight-slot Network module supersedes both the initial 12-slot prototype (formerly NetworkAdvanced) and the original compact Network skin. Its inventory protocol is NETADV2; install the new PowerShell and Lua files together. See the module README for remaining source and runtime limitations.
 
 ## 8. Validation and change review
 

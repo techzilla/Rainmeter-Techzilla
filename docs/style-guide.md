@@ -69,7 +69,7 @@ Use Segoe UI as the default typeface. Enable antialiasing and accurate text rend
 
 A card title retains the device's actual name and casing. A tree's child node label uses the normal body role unless it is a heading in its own right. A group heading is optional and must provide context. Use the normal label/value distinction without overemphasizing all metrics. Existing compact-module typography and shadows may be retained until that module is intentionally restyled; the Clock's time display may serve as its header.
 
-Shared defaults are drawn from the existing skins and NetworkAdvanced prototype. Colors are Rainmeter RGB/RGBA values. Font sizes are Rainmeter font-size values, geometry is in logical skin units. These are initial design tokens, not a claim of pixel-perfect validation across Windows DPI settings.
+Shared defaults are drawn from the existing skins and Network prototype. Colors are Rainmeter RGB/RGBA values. Font sizes are Rainmeter font-size values, geometry is in logical skin units. These are initial design tokens, not a claim of pixel-perfect validation across Windows DPI settings.
 
 | Token | Starting value | Use |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ Each disk is a card; the associated volumes are child nodes. The horizontal divi
 
 ### Shared geometry
 
-Use named geometry tokens. The starting presets below preserve the existing compact skin geometry and the approved NetworkAdvanced appearance. The new spacing/indentation defaults are starting values to be checked together at implementation time, not new requirements for an immediate legacy migration.
+Use named geometry tokens. The starting presets below preserve the existing compact skin geometry and the approved Network appearance. The new spacing/indentation defaults are starting values to be checked together at implementation time, not new requirements for an immediate legacy migration.
 
 | Token | Starting value (logical units) | Purpose |
 | --- | ---: | --- |
@@ -196,7 +196,7 @@ The skin is primarily a passive display. Essential information must be visible.
 
 ## 7. Network example
 
-The card anatomy applies directly to the agreed NetworkAdvanced hierarchy:
+The card anatomy applies directly to the agreed Network hierarchy:
 
 ```text
                     NETWORK
