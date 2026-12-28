@@ -12,57 +12,168 @@ For code organization, dynamic layouts and data collection, see [Implementation 
 - Make the default view useful without hovering, clicking, scrolling, switching between views or opening another skin. Related instances should appear together when their number is manageable.
 - Keep each module focused on its domain. Avoid presenting the same metric in multiple places unless there is a clear distinct use for it.
 
-## 2. Typography and color
+## 2. UI component model
 
-Use Segoe UI as the default typeface. Enable antialiasing and accurate text rendering. A module title is centered, uppercase and bold; labels are left-aligned and values are right-aligned. Use normal casing for labels, device names and values. Keep names supplied by Windows intact, including spaces and numeric suffixes.
+The logical component hierarchy and its visual presentation are separate. A skin is a root panel; the content inside it is composed of containers, layout primitives and content elements. Rainmeter's INI does not need to represent this hierarchy with literal nested sections.
 
-The following values are the starting palette, drawn from the existing skins and NetworkAdvanced prototype. Colors are Rainmeter RGB/RGBA values; sizes are Rainmeter font sizes. Centralize shared tokens rather than choosing new colors in every skin.
-
-| Token | Default | Use |
+| Component | Classification | Responsibility |
 | --- | --- | --- |
-| FontName | Segoe UI | All ordinary text |
-| TextSize | 10 | Standard labels and values |
-| TitleSize | 10 | Compact, uppercase module title |
-| TextColor | 255,255,255,205 | Legacy primary text |
-| CardTextColor | 255,255,255,220 | Primary text on card-style modules |
-| MutedColor | 199,200,205,225 | Secondary information and descriptions |
-| SurfaceColor | 33,33,35,245 | Card-style module background |
-| CardColor | 45,46,49,248 | Subtle elevated device surface |
-| DividerColor | 255,255,255,24 | Subtle separators |
-| UploadColor | 232,184,121,255 | Upload |
-| DownloadColor | 137,200,170,255 | Download |
+| Panel | Root container | An entire independently loadable skin |
+| Card | Visual container | A distinct, independently identifiable entity |
+| Tree | Hierarchical layout | Actual parent–child relationships |
+| Group | Logical container | Organizes related content without a visual surface |
+| Row | Layout | Arranges related elements horizontally |
+| Column | Layout | Arranges related elements vertically |
+| Header | Content region | Identifies its parent panel or card |
+| Label / value | Content | Identifies a property and displays its data |
+| Icon | Content | Communicates meaningful identity or state |
+| Divider | Visual primitive | Separates defined regions |
+| Bar / graph | Visualization | Represents data when a visual adds value |
 
-Retain the existing light text shadow on Illustro-style modules where it improves legibility. Cards can use a restrained lighter secondary text style. Reserve accent colors for meaningful data and state; do not assign arbitrary colors to devices. Never communicate direction or an important status solely by color.
+A metric is a composition of content (normally a label and a value, optionally a visualization). A section is a logical group, not another distinct container type. Groups have no independent background, border or mandatory title. They may use spacing or a meaningful heading if it clarifies the information or removes repetitive row labels.
 
-## 3. Layout and dimensions
+### Composition
 
-### Compact modules
+```text
+Panel
+├── Header
+└── Body
+    ├── Group (panel-wide values, if applicable)
+    │   └── Row → Label + Value
+    ├── Card
+    │   ├── Header
+    │   ├── Divider
+    │   ├── Body
+    │   │   ├── Group → Rows
+    │   │   └── Tree → Nodes (if applicable)
+    │   └── Footer (optional, preceded by Divider)
+    └── Card ...
+```
 
-Use the familiar Illustro layout for a simple group of metrics (System, GPU, Clock, WiFi and fixed Storage variants).
+The ordinary compositions are Panel → Group, Panel → Card, Panel → Tree and Card → Tree. Avoid tree nodes containing cards, and cards containing other cards; both introduce visual boundaries that compete with the parent structure. Deeper tree relationships are additional node levels within the same tree rather than separate visual trees within trees.
 
-- Use the existing shared `#@#Background.png` where appropriate.
-- Preserve the common content geometry: left edge at 10, right-aligned value edge at 200, nominal module center at 100, title at Y=10, first ordinary row at Y=40, and 20-pixel row pitch.
-- Keep common rows aligned across modules. Use relative positioning and shared dimensions instead of unrelated per-meter adjustments.
-- Keep the title visually separate from the data. Add separators only when they clarify a real distinction.
+Choose a flat group for a simple collection of metrics, multiple groups for related sets of measurements, cards for independent devices, and a tree for genuine relationships. Do not add a card or a tree just to decorate unrelated rows.
 
-These are the existing compact-module coordinates, not a requirement to force all future content into a narrow panel.
+## 3. Typography and color
 
-### Repeated-instance modules
+Use Segoe UI as the default typeface. Enable antialiasing and accurate text rendering. Case, alignment and emphasis are properties of semantic roles, not individual module preferences.
 
-When the subject contains a variable number of related entities, use a single module with vertically stacked cards. NetworkAdvanced is the reference use case. A device is a card, not a separate skin, tab or selectable page.
+| Role | Shared style | Starting font size | Treatment |
+| --- | --- | --- | --- |
+| Panel title (H1) | styleH1 | 10 | Centered, uppercase, bold |
+| Card/node/group title (H2) | styleH2 | 10 | Left-aligned, natural case, bold |
+| Label | styleLabel | 10 | Left-aligned, normal casing |
+| Value | styleValue | 10 | Right-aligned, stable alignment |
+| Subtitle / secondary text | styleSecondary | 9 | Muted, left-aligned |
+| Emphasized metric | styleMetric | 14 | Larger value, with meaningful label and unit |
 
-- Use one overall module title and, when needed, a small group of module-wide values before the cards.
-- Use a consistent card width and inner padding. The current NetworkAdvanced prototype uses a 280-pixel panel, 8-pixel card inset, content edges 20 and 260, a 9-pixel panel radius and an 8-pixel card radius. Treat these as starting defaults for card-based layouts rather than a mandated width for compact skins.
-- Each card begins with the device's real name, optionally a small functional device-type icon, and a quieter hardware description if useful.
-- Present device characteristics as ordinary left-label / right-value rows. Keep live activity values together at the bottom when a card combines identity, configuration and activity.
-- Separate the header, data and activity only with subtle lines or spacing. Do not nest decorative cards inside cards.
-- Use the same ordering of equivalent rows across devices. Omit irrelevant rows and collapse the space; do not fill each card with empty placeholders.
-- Let height grow or shrink with the number of active cards and rows. Keep widths and alignments stable. Do not leave gaps for unused slots.
-- Keep the visible device identity stable across refreshes; use the actual Windows alias, not internal slot names or fabricated interface numbering.
+A card title retains the device's actual name and casing. A tree's child node label uses the normal body role unless it is a heading in its own right. A group heading is optional and must provide context. Use the normal label/value distinction without overemphasizing all metrics. Existing compact-module typography and shadows may be retained until that module is intentionally restyled; the Clock's time display may serve as its header.
 
-Choose the simplest of these two patterns that meets the information requirements. A suite-wide redesign, width change or new visual language should be a deliberate design decision.
+Shared defaults are drawn from the existing skins and NetworkAdvanced prototype. Colors are Rainmeter RGB/RGBA values. Font sizes are Rainmeter font-size values, geometry is in logical skin units. These are initial design tokens, not a claim of pixel-perfect validation across Windows DPI settings.
 
-## 4. Values and information density
+| Token | Starting value | Use |
+| --- | --- | --- |
+| FontName | Segoe UI | Main typeface |
+| FontSizeH1 | 10 | Panel title |
+| FontSizeH2 | 10 | Secondary heading |
+| FontSizeBody | 10 | Label and value |
+| FontSizeSmall | 9 | Subtitle and secondary text |
+| FontSizeMetric | 14 | Emphasized value |
+| ColorText | 255,255,255,220 | Primary text |
+| ColorLegacyText | 255,255,255,205 | Existing compact skins during migration |
+| ColorMuted | 199,200,205,225 | Secondary information |
+| ColorBackground | 33,33,35,245 | Panel surface |
+| ColorCard | 45,46,49,248 | Device card surface |
+| ColorDivider | 255,255,255,24 | Region divider |
+| ColorTreeConnector | 255,255,255,48 | Tree relationship lines |
+| ColorUpload | 232,184,121,255 | Upload |
+| ColorDownload | 137,200,170,255 | Download |
+
+Reserve accent colors for meaningful data and state, not decoration. Never communicate direction or important status solely through color. Primary labels and values should remain readable on the chosen surface; apply muted text to secondary content only.
+
+## 4. Panel, card and tree standards
+
+### Panel
+
+The panel is the root surface for one loadable skin. It has a header and a body. The default header is a single centered uppercase title, with the existing Clock exception described above. Use vertical spacing to separate panel title and body; **do not add a panel-header divider by default**. Mandatory internal dividers are a distinguishing feature of cards, not a requirement for every panel or group.
+
+Compact skins use the familiar Illustro geometry and can retain the shared `#@#Background.png`. A single panel may contain multiple vertically arranged groups, cards or a tree. Panel-wide measurements precede instance-level measurements. Do not turn each detected device into its own independent skin, tab or page when multiple devices can be shown together.
+
+Keep a stable panel width, allow height to grow or shrink with content, and omit space for hidden rows and inactive instances. Different panel widths are appropriate when needed for the information; prefer the shared width presets rather than custom per-module dimensions.
+
+### Card
+
+Every card has a standard anatomy:
+
+| Region or boundary | Requirement | Purpose |
+| --- | --- | --- |
+| Header | Required | Entity identity; optional functional icon and secondary description |
+| Header/body divider | Required | Separates identity from content |
+| Body | Required | Ordinary property rows, groups, measurements and/or a tree |
+| Body/footer divider | Required if a footer exists | Separates body content from footer |
+| Footer | Optional | Summarized or emphasized activity metrics |
+
+A card uses the shared surface, corner radius, inset, padding and typography. All cards within a panel share the same width and content edges. The card header shows the real device name, not a generated slot number. Use equivalent row order across comparable entities and omit irrelevant rows instead of leaving empty placeholders.
+
+Dividers are a one-logical-unit horizontal line inset to the card's content edges, using the shared divider color and spacing. Do not add arbitrary dividers within a card body; use groups and spacing first. Do not insert a divider between adjacent cards; use the card gap. If a footer is absent, its divider and space are also absent.
+
+### Tree
+
+Use a tree when the underlying data genuinely has parent–child relationships, such as a physical disk with its known associated volumes or a wireless adapter with MLO links. Establish relationships from actual data rather than inferring them from naming or order. A flat list of independently identifiable devices can be shown as cards instead.
+
+- Trees can be the body of a panel or part of a card body.
+- Align root nodes to the container's content edge. Indent each child by one shared indentation step.
+- Use subtle, solid, one-logical-unit branch connectors: a vertical continuation line with horizontal elbows to child nodes, stopping at the final sibling. Do not use box-drawing glyphs as a substitute for aligned visual connectors in the actual skin.
+- Align labels to their node depth and values to the common right edge. Keep value columns stable regardless of node depth; avoid a new value column for every branch.
+- Use consistent row spacing and readable node identity. Avoid excessive levels, redundant parent labels and unnecessary icons.
+- Keep nodes expanded by default. Do not hide essential monitoring data in collapsed branches or require interaction to view an ordinary hierarchy.
+- Omit branches with no relevant children and avoid empty connector lines.
+
+For example:
+
+```text
+                  STORAGE
+
+  Samsung 990 Pro
+  2 TB · NVMe
+  --------------------------------
+  ├── C: System                62%
+  └── D: Data                  34%
+
+  Crucial MX500
+  1 TB · SATA
+  --------------------------------
+  └── E: Backup                81%
+```
+
+Each disk is a card; the associated volumes are child nodes. The horizontal divider is required even when the card body is a tree. This example assumes the volume-to-disk relationships are known.
+
+### Shared geometry
+
+Use named geometry tokens. The starting presets below preserve the existing compact skin geometry and the approved NetworkAdvanced appearance. The new spacing/indentation defaults are starting values to be checked together at implementation time, not new requirements for an immediate legacy migration.
+
+| Token | Starting value (logical units) | Purpose |
+| --- | ---: | --- |
+| PanelWidthCompact | 210 | Nominal compact-panel width |
+| PanelWidthCard | 280 | Card-based panel width |
+| PanelRadius | 9 | Rounded panel surface |
+| PanelPadding | 10 | Compact content inset |
+| PanelTitleY | 10 | Title top position |
+| PanelBodyY | 40 | First ordinary compact body row |
+| RowHeight | 20 | Standard row pitch |
+| GroupGap | 6 | Separation between logical groups |
+| CardInset | 8 | Card edge inset from panel |
+| CardPadding | 12 | Card content inset from card edge |
+| CardRadius | 8 | Card corner radius |
+| CardGap | 8 | Separation between cards |
+| DividerThickness | 1 | Region-separating rule |
+| DividerGap | 6 | Space before and after divider |
+| TreeIndent | 14 | Indentation per depth |
+| TreeConnectorThickness | 1 | Branch connector stroke |
+
+In the legacy 210-unit layout, content edges are 10 and 200; in the 280-unit card layout, content edges are 20 and 260. Preserve visually centered titles; calculate edges and positions from the chosen width and padding. Use the shared row pitch and stretch/allocate space when a larger font requires it. Do not reduce font sizes to fit unbounded text; use the truncation policy in the next section.
+
+## 5. Values and information density
 
 - Use familiar technical labels (CPU Usage, GPU Temp, IPv4, MAC, Gateway RTT, Link Speed). Avoid redundant words and unexplained internal abbreviations.
 - Use consistent display units: integer percentages for utilization, °C for temperature, W for power, ms for RTT, Mbps/Gbps for negotiated link speeds and B/s, KB/s, MB/s or GB/s for measured throughput. Use SI decimal scaling for those throughput units; label binary quantities explicitly where applicable.
@@ -72,7 +183,7 @@ Choose the simplest of these two patterns that meets the information requirement
 - Show full values whenever they fit. Preserve complete IPv4 and MAC addresses on suitable layouts. Long IPv6 addresses and device descriptions may be shortened with an ellipsis when necessary; retain the underlying full value.
 - Check the longest credible labels, values, adapter names and addresses at the chosen width. Avoid overlap, unintended clipping and values changing the horizontal alignment every update.
 
-## 5. Interaction and tooltips
+## 6. Interaction and tooltips
 
 The skin is primarily a passive display. Essential information must be visible.
 
@@ -83,9 +194,9 @@ The skin is primarily a passive display. Essential information must be visible.
 - Put infrequent operational actions in the Rainmeter context menu with clear labels (for example, Refresh Interfaces). Do not make the title a hidden refresh button.
 - Existing useful direct actions, such as opening a drive or Task Manager, may be retained where appropriate; avoid adding invisible actions simply because a meter can receive clicks.
 
-## 6. Network example
+## 7. Network example
 
-The agreed NetworkAdvanced hierarchy is an example of how these rules apply:
+The card anatomy applies directly to the agreed NetworkAdvanced hierarchy:
 
 ```text
                     NETWORK
@@ -109,13 +220,15 @@ Internet RTT                         12 ms
 
 The upload and download labels and their larger values use their respective accent colors. Additional connected interfaces use the same card pattern. Ethernet link speed belongs in a characteristic row; wireless PHY and negotiated Wi-Fi link rates belong in the WiFi module. The example is conceptual, with illustrative addresses rather than pixel-exact artwork.
 
-## 7. Review checklist
+## 8. Review checklist
 
 Before accepting a new or revised skin:
 
 - Does it look like part of Techzilla alongside the existing modules?
 - Is each displayed item useful, correctly labeled and assigned to the right module?
-- Are text, edges, rows, dividers and accents consistent?
+- Are text styles, edges, rows, tree connectors, card dividers and accents consistent with the shared definitions?
+- Are groups logical rather than additional visual containers? Do cards and trees represent actual entities and relationships?
+- Does each card have its required header/body divider and, where applicable, its footer divider? Is the panel header separated by spacing?
 - Does the layout remain legible with real devices, long values and changing instance counts?
 - Are unavailable data and failures represented accurately?
 - Is every tooltip limited to the full text of a truncated value?

@@ -18,6 +18,8 @@ The repository root represents the installed `Techzilla` skin directory. Keep th
 Techzilla/
   @Resources/
     Background.png
+    Theme.inc         # planned shared visual tokens
+    Styles.inc        # planned reusable semantic styles
     ... shared assets and includes
   Clock/
   Disk/
@@ -34,11 +36,84 @@ Techzilla/
 
 - Each loadable skin or variant has its own INI. Keep common resources in the suite-level `@Resources` directory; organize into sensible subdirectories as shared and module-specific resources grow.
 - Use `#@#` for shared resources and `#CURRENTPATH#` for files relative to the current skin. Never hard-code a user's installation or Windows profile path.
-- Consolidate genuinely shared visual tokens and reusable styles into named INI includes as modules are refactored. An illustrative future split is `@Resources\Styles.inc` and module-specific component includes. Avoid relocating everything in a documentation-only or unrelated change.
+- Introduce and adopt the shared `@Resources\Theme.inc` and `@Resources\Styles.inc` files as modules are refactored. These are the suite-wide visual contract; do not duplicate shared styling in each module. Avoid relocating existing resources or editing existing skins during a documentation-only change.
 - Keep user-configurable options in a clear Variables section or documented settings include. Keep transient state in memory.
-- Use descriptive names for measures, meters, styles, groups, variables and helper functions. Prefer `measurePublicIPv4`, `meterTitle`, `styleLeftText` and `Adapter1Traffic` over unexplained abbreviations such as `C1`. Preserve existing public setting names when practical.
+- Use descriptive names for measures, meters, styles, groups, variables and helper functions. Prefer `measurePublicIPv4`, `meterTitle`, `styleLabel` and `Adapter1Traffic` over unexplained abbreviations such as `C1`. Preserve existing public setting names when practical.
 - Use stable section ordering: Rainmeter and Metadata, Variables/includes, measures, styles/templates, then meters. Use comments to explain non-obvious constraints, units, dependencies and data flow.
 - Preserve existing author attribution, license declarations and notices. For new files, use an encoding supported by the declared Rainmeter baseline; explicitly handle BOM and UTF-8 at script/data boundaries. Do not rewrite unchanged files solely to normalize encoding or line endings.
+
+### Shared theme and style contract
+
+The names and responsibilities of the shared files are standard:
+
+| File | Contents |
+| --- | --- |
+| `@Resources\Theme.inc` | A `[Variables]` section containing suite-wide type, color and geometry tokens from the visual guide |
+| `@Resources\Styles.inc` | Semantic meter-style sections consuming those tokens; panel/card headings, labels, values, secondary text, emphasized metrics, dividers, card surfaces and tree connectors |
+
+Every new or intentionally refactored module should include both files. Keep module-specific settings in the skin or a module-specific include. Define reusable styles through semantic roles (for example, `styleH1`, `styleH2`, `styleLabel`, `styleValue`, `styleSecondary`, `styleMetric`, `styleDivider`, `styleCard`, `styleTreeConnector`) rather than visual descriptions or device-specific names. Keep positions, dimensions and content binding in the skin's component definitions, using the shared geometry variables. Where common component definitions are genuinely repeated, introduce static component includes without bloating simple skins.
+
+The code below is an illustrative subset of the planned files, not a declaration that the includes have already been created.
+
+`Theme.inc`:
+```ini
+[Variables]
+FontName=Segoe UI
+FontSizeH1=10
+FontSizeH2=10
+FontSizeBody=10
+ColorText=255,255,255,220
+ColorDivider=255,255,255,24
+PanelWidthCompact=210
+PanelTitleY=10
+DividerThickness=1
+```
+
+`Styles.inc`:
+```ini
+[styleH1]
+FontFace=#FontName#
+FontSize=#FontSizeH1#
+FontColor=#ColorText#
+StringStyle=Bold
+StringCase=Upper
+StringAlign=Center
+AntiAlias=1
+
+[styleH2]
+FontFace=#FontName#
+FontSize=#FontSizeH2#
+FontColor=#ColorText#
+StringStyle=Bold
+StringAlign=Left
+AntiAlias=1
+
+[styleDivider]
+SolidColor=#ColorDivider#
+H=#DividerThickness#
+```
+
+Skin usage:
+```ini
+[Rainmeter]
+Update=1000
+AccurateText=1
+@IncludeTheme=#@#Theme.inc
+@IncludeStyles=#@#Styles.inc
+
+[meterTitle]
+Meter=String
+MeterStyle=styleH1
+X=(#PanelWidthCompact# / 2)
+Y=#PanelTitleY#
+Text=System
+```
+
+The snippet illustrates composition, not the complete geometry or styles. The example uses the compact width and title-position tokens; a complete skin also declares its background and body. Rainmeter 5.x skins may use `@Inherit` for comparable reuse. All includes load into the individual skin at startup/refresh; they are not process-wide mutable variables. Refresh the affected skins after modifying shared style files. Do not implement a Lua styling engine, dynamically rewrite the theme or require a custom plugin for ordinary theme sharing.
+
+Define visual regions and their required separators declaratively. A panel header has spacing rather than a mandatory divider. Card headers and bodies are always separated by a shared divider; a card footer and its preceding divider appear or disappear together. For tree layouts, define the node and connector meters in INI; Lua may supply node depth, sibling/last-child flags, connector extents, row positions and visible counts as necessary. Use native Shape meters or suitably sized Image meters with SolidColor for connectors and dividers. Logical grouping is not a requirement to create extra Rainmeter meters, section containers or nested surfaces.
+
+Review shared token changes against simple panels, cards and trees at the supported DPI/scaling settings before applying them broadly. Choose one common definition rather than per-skin overrides; when an exception is actually necessary, document it and keep it local. Do not change existing compatibility or behavior merely to adopt the documentation.
 
 ## 3. INI, Lua and external-command responsibilities
 
@@ -126,7 +201,7 @@ Before merging a functional change:
 - Test the skin on the declared Windows/Rainmeter baseline: first load, normal updates, refresh, unload/reload, missing dependencies, and visible layout changes. Review Rainmeter's log for warnings and errors.
 - For repeated devices, test zero, one, several, maximum capacity and overflow. Exercise add/remove, reconnect, reordering, changed interface index and stale state. Verify inactive measures stay disabled and do not launch probes.
 - For the network skin, also test Ethernet/Wi-Fi/VPN combinations, IPv4-only and dual-stack if available, route changes, endpoint/probe failure, and truncated fields.
-- Confirm the UI against the visual guide. Verify no unexpected config writes, reload loops or repeated external processes. Measure real CPU/memory/process activity if a performance claim is being made.
+- Confirm the UI against the visual guide. Check shared semantic styles, card region/divider requirements, tree connector termination and alignment, and the behavior of optional/hidden regions across relevant DPI settings. Verify no unexpected config writes, reload loops or repeated external processes. Measure real CPU/memory/process activity if a performance claim is being made.
 - Update the affected module documentation when its behavior, settings, minimum version or dependencies change. Record untested scenarios explicitly rather than reporting inferred success.
 
 ## 9. Reference material
@@ -134,7 +209,7 @@ Before merging a functional change:
 Official Rainmeter documentation is authoritative for configuration and runtime behavior:
 
 - [Rainmeter manual](https://docs.rainmeter.net/manual/)
-- [MeterStyle](https://docs.rainmeter.net/manual/meters/general-options/#MeterStyle)
+- [General meter options (MeterStyle / @Inherit)](https://docs.rainmeter.net/manual/meters/general-options/)
 - [@Include](https://docs.rainmeter.net/manual/skins/include-option/)
 - [@Inherit](https://docs.rainmeter.net/manual/skins/inherit/)
 - [Lua scripting](https://docs.rainmeter.net/manual/lua-scripting/)
