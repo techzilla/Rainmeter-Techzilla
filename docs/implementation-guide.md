@@ -39,7 +39,7 @@ Techzilla/
 - Keep user-configurable options in a clear Variables section or documented settings include. Keep transient state in memory.
 - Use descriptive names for measures, meters, styles, groups, variables and helper functions. Prefer `measurePublicIPv4`, `meterTitle`, `styleLabel` and `Adapter1Traffic` over unexplained abbreviations such as `C1`. Preserve existing public setting names when practical.
 - Use stable section ordering: Rainmeter and Metadata, Variables/includes, measures, styles/templates, then meters. Use comments to explain non-obvious constraints, units, dependencies and data flow.
-- Preserve existing author attribution, license declarations and notices. For new files, use an encoding supported by the declared Rainmeter baseline; explicitly handle BOM and UTF-8 at script/data boundaries. Do not rewrite unchanged files solely to normalize encoding or line endings.
+- Preserve existing author attribution, license declarations and notices. For new files, use an encoding supported by the declared Rainmeter baseline; explicitly handle BOM and UTF-8 at script/data boundaries. For Lua scripts exchanging Unicode text with Rainmeter, use UTF-16 LE with a BOM while supporting Rainmeter 4.5; UTF-8 with a BOM selects Unicode script mode only in Rainmeter 5.x. Do not rewrite unchanged files solely to normalize encoding or line endings.
 
 ### Shared theme and style contract
 

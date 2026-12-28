@@ -9,6 +9,7 @@ end
 inventoryFile("Network/Network.ini")
 inventoryFile("Network/AdapterMeasures.inc")
 inventoryFile("Network/AdapterMeters.inc")
+local zeroWidth = false
 local function getMeasure(name)
     assert(known[name], "unknown measure "..name)
     local m=measures[name] or {}
@@ -18,7 +19,7 @@ SKIN={}
 function SKIN:GetMeasure(name) return getMeasure(name) end
 function SKIN:GetMeter(name)
     assert(known[name],"unknown meter "..name)
-    return {GetW=function() return #(opts[name..":Text"] or "")*7 end}
+    return {GetW=function() return zeroWidth and 0 or #(opts[name..":Text"] or "")*7 end}
 end
 function SKIN:GetVariable(name,default) return vars[name] or default end
 function SKIN:Bang(cmd,a,b,c)
@@ -46,12 +47,45 @@ local function discover(...)
     OnDiscovery()
     return Update()
 end
-dofile('@Resources/Layout.lua')
+-- Rainmeter converts UTF-16 LE/BOM scripts to UTF-8 internally. Reproduce
+-- that boundary in the standalone Lua harness and fail if the BOM is lost.
+local function loadRainmeterScript(path)
+    local file=assert(io.open(path,'rb'))
+    local raw=file:read('*a'); file:close()
+    assert(raw:sub(1,2)=='\255\254','Expected UTF-16 LE BOM in '..path)
+    assert(#raw%2==0,'Incomplete UTF-16 code unit')
+    local parts, i = {}, 3
+    while i<=#raw do
+        local cp=raw:byte(i)+256*raw:byte(i+1); i=i+2
+        if cp>=0xD800 and cp<=0xDBFF then
+            local lo=raw:byte(i)+256*raw:byte(i+1); i=i+2
+            assert(lo>=0xDC00 and lo<=0xDFFF,'Invalid surrogate pair')
+            cp=0x10000+(cp-0xD800)*1024+lo-0xDC00
+        else assert(cp<0xDC00 or cp>0xDFFF,'Unpaired surrogate') end
+        local c=string.char
+        if cp<128 then parts[#parts+1]=c(cp)
+        elseif cp<2048 then parts[#parts+1]=c(192+math.floor(cp/64),128+cp%64)
+        elseif cp<65536 then parts[#parts+1]=c(224+math.floor(cp/4096),128+math.floor(cp/64)%64,128+cp%64)
+        else parts[#parts+1]=c(240+math.floor(cp/262144),128+math.floor(cp/4096)%64,128+math.floor(cp/64)%64,128+cp%64) end
+    end
+    local compile=loadstring or load
+    assert(compile(table.concat(parts),'@'..path))()
+end
+loadRainmeterScript('@Resources/Layout.lua')
 Initialize()
 assert(Update()==0 and runs==1,"startup inventory")
 RequestDiscovery(true); assert(runs==1,"prevent overlap")
 assert(discover(a,b)==2)
 assert(opts['Adapter1Title:Text']=='Ethernet 2' and opts['Adapter2Title:Text']=='Wi-Fi')
+assert(opts['Adapter2Icon:Text']=='\238\156\129','Wi-Fi icon must be U+E701')
+-- Force the fallback truncation path from an unmeasured hidden meter.
+zeroWidth=true
+local ipv6='2001:db8:1234:5678:90ab:cdef:1234:5678'
+measures.measurePublicIPv6={s=ipv6}
+Update()
+assert(opts['meterPublic6:Text']:find('\226\128\166',1,true),'Expected clean U+2026 ellipsis')
+assert(opts['meterPublic6:ToolTipText']==ipv6)
+zeroWidth=false
 assert(enabled.Adapter1Traffic and enabled.Adapter2Traffic and enabled.Adapter1Ping and not enabled.Adapter2Ping)
 assert(visible.Adapter1HeaderDivider and visible.Adapter1FooterDivider and not visible.Adapter3Background)
 assert(opts['Adapter1Model:ToolTipText']~='' and opts['Adapter2Model:ToolTipText']=='')

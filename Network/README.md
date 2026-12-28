@@ -53,7 +53,7 @@ Edit Variables in Network.ini and refresh the skin.
 
 `AdapterMeasures.inc` and `AdapterMeters.inc` are generated from `tools/generate_adapter_slots.py` and committed. This preserves the existing Rainmeter 4.5 compatibility baseline without needing 5.x-only inheritance. Run the generator only for development changes, and run `python tools/generate_adapter_slots.py --check` to verify deterministic output. Shared theme and role styles are in `@Resources/Theme.inc` and `@Resources/Styles.inc`.
 
-The read-only PowerShell inventory emits a versioned, tab-separated NETADV2 response (header `NETADV2`, 13-field interface records, terminator `END`). Incomplete, malformed and duplicate records are rejected; a successful empty inventory is distinct from failure. The previous NETADV1 protocol is replaced; update the script and Lua controller together.
+The read-only PowerShell inventory emits a versioned, tab-separated NETADV2 response (header `NETADV2`, 13-field interface records, terminator `END`). Incomplete, malformed and duplicate records are rejected; a successful empty inventory is distinct from failure. The previous NETADV1 protocol is replaced; update the script and Lua controller together. Preserve the UTF-16 LE BOM on `@Resources/Layout.lua`: it enables Unicode script mode on Rainmeter 4.5 and 5.x, preventing corrupted ellipses and adapter icons.
 
 Direct smoke test from the Techzilla directory:
 ```powershell
