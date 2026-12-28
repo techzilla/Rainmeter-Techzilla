@@ -1,0 +1,149 @@
+# Techzilla implementation guide
+
+This guide establishes implementation practices for the Techzilla Rainmeter suite. Follow the [visual style guide](style-guide.md) for presentation. These rules apply to new development and refactors; they describe the intended design, not a claim that all current source files already conform.
+
+## 1. Platform and dependencies
+
+- Use Rainmeter's native measure types and bundled plugins first. Use embedded Lua for operations that cannot be expressed cleanly in INI. Use a short-lived external command only when the information is not available through Rainmeter and Lua.
+- Do not introduce custom plugins, persistent helper processes, scheduled tasks, Windows services or additional runtimes without a deliberate separate design decision.
+- Preserve established, explicitly required dependencies (for example, the existing MSI Afterburner sensor integration). Document the dependency, data source, units, setup and behavior when unavailable.
+- The current suite README recommends Rainmeter 4.5+. Rainmeter 5.x is the recommended target for new design work, particularly repeated components using `@Inherit`. Keep existing modules compatible with their declared versions. Confirm the minimum supported version before making 5.x-only syntax a requirement, and document any change.
+- External PowerShell helpers should work with Windows PowerShell 5.1 unless a newer runtime is explicitly agreed and documented.
+
+## 2. Repository and skin organization
+
+The repository root represents the installed `Techzilla` skin directory. Keep the existing module names and shared resource root.
+
+```text
+Techzilla/
+  @Resources/
+    Background.png
+    ... shared assets and includes
+  Clock/
+  Disk/
+  GPU/
+  Network/
+  NetworkAdvanced/
+  System/
+  Wifi/
+  docs/
+    style-guide.md
+    implementation-guide.md
+  README.txt
+```
+
+- Each loadable skin or variant has its own INI. Keep common resources in the suite-level `@Resources` directory; organize into sensible subdirectories as shared and module-specific resources grow.
+- Use `#@#` for shared resources and `#CURRENTPATH#` for files relative to the current skin. Never hard-code a user's installation or Windows profile path.
+- Consolidate genuinely shared visual tokens and reusable styles into named INI includes as modules are refactored. An illustrative future split is `@Resources\Styles.inc` and module-specific component includes. Avoid relocating everything in a documentation-only or unrelated change.
+- Keep user-configurable options in a clear Variables section or documented settings include. Keep transient state in memory.
+- Use descriptive names for measures, meters, styles, groups, variables and helper functions. Prefer `measurePublicIPv4`, `meterTitle`, `styleLeftText` and `Adapter1Traffic` over unexplained abbreviations such as `C1`. Preserve existing public setting names when practical.
+- Use stable section ordering: Rainmeter and Metadata, Variables/includes, measures, styles/templates, then meters. Use comments to explain non-obvious constraints, units, dependencies and data flow.
+- Preserve existing author attribution, license declarations and notices. For new files, use an encoding supported by the declared Rainmeter baseline; explicitly handle BOM and UTF-8 at script/data boundaries. Do not rewrite unchanged files solely to normalize encoding or line endings.
+
+## 3. INI, Lua and external-command responsibilities
+
+| Layer | Responsibility |
+| --- | --- |
+| Rainmeter INI | Native measure definitions, styles, visual hierarchy, geometry, formatting, groups and reusable component definitions |
+| Embedded Lua | Parsing inventory, normalizing data, assigning slots, calculating dynamic offsets and row counts, coordinating visibility, refreshing state only when necessary |
+| External PowerShell | Read-only Windows inventory or other missing information, returned in one structured response |
+
+The layout should be understandable by reading the INI. Lua may provide instance-specific values, positions and dimensions to declared meters. It should not construct the entire presentation, repeat color/spacing constants, emit meter definitions, or perform the native measure's job every second.
+
+Use `MeterStyle` for reusable meter options. Where Rainmeter 5.x is the declared baseline, prefer `@Inherit` for reusable measure and meter definitions; follow the documented inheritance rules (explicit measure/meter type, no assumed transitive inheritance). Use `@Include` for static configuration composition; includes are read when the skin is loaded or refreshed, not a runtime object factory.
+
+Avoid needless abstraction. A fixed four-row module does not need a generic renderer, Lua controller or discovery process.
+
+## 4. Dynamic instance layout
+
+For variable-size collections, use bounded reusable sections and runtime state assignment. Favor the documented Rainmeter template/include/visibility mechanisms used by established skins.
+
+1. Declare the supported slots and their measures/meters in INI; share their styles, templates, and other repeated options.
+2. Name slots by entity type and a one-based number, such as `Adapter1` through `Adapter8`.
+3. Assign discovered entities to slots using stable identities, independently of their visible sort order.
+4. Configure native measure targets and supply instance text, row counts, and the vertical origin. Calculate variable height from named layout dimensions, with visual styling defined by INI.
+5. Hide unused meter groups and disable their measures, including probes. Collapse hidden rows and unused space. Do not render blank cards.
+6. Reuse slots when entities change. Update affected meters and redraw once after batched changes; don't repeatedly apply unchanged options.
+7. Define an explicit overflow behavior. Never silently drop additional entities.
+
+Use the smallest sensible meter count without sacrificing independent formatting or allowed per-value tooltips. For example, paired multiline text columns can be useful for simple homogeneous rows, but separate meters are justified when individual alignment, styles or truncation tooltips are required. Avoid a large matrix of unnecessary duplicate meters.
+
+If repetition cannot be expressed cleanly through the supported INI constructs, a deterministic development-time generator may produce an include committed alongside its source. Ordinary skin load, refresh, discovery and update must not generate or rewrite configuration files, change source files, or trigger a skin reload to restructure the layout.
+
+## 5. Collection and update policy
+
+Measure cadence should follow the volatility and cost of the underlying data; a one-second skin update does not require every source to execute every second.
+
+| Example | Preferred method | Starting interval |
+| --- | --- | --- |
+| CPU, memory, network/disk throughput | Native measure or bundled plugin | 1 s |
+| Link status, link speed, native address checks | SysInfo or equivalent | 5 s |
+| ICMP RTT | Bundled PingPlugin | 5 s |
+| Disk capacity/utilization | Native measure | 30 s |
+| Adapter inventory, all addresses, identity, route eligibility | RunCommand + PowerShell when necessary | 300 s |
+| Public-address lookup | WebParser | 900 s |
+
+Adjust to the actual data source and justify exceptions. Note the distinction between elapsed seconds, update-divider cycles and each plugin's own polling options. Group native measures by lifecycle and disable inactive-instance work.
+
+Run expensive discovery once at startup, periodically at its slower cadence, on explicit user refresh, and earlier when relevant inexpensive native signals indicate a meaningful change. Debounce/cool down automatic discovery (starting value: 15 seconds) and allow transient connection state to settle. Permit one discovery process in flight; do not spawn another every skin update or schedule overlapping scans. A secondary device that changes without affecting monitored signatures can wait for the next inventory.
+
+Prefer native formatting of directly bound values. In Lua, compare previous state before issuing bangs, avoid repeated option writes, and recompute layout only when its inputs change. Separate acquisition failures from ordinary polling: do not continuously log the same failure, retry in a tight loop or blank a valid inventory because of a partial response.
+
+## 6. External helpers and data contracts
+
+- Use asynchronous RunCommand with a bounded timeout and a completion handler, rather than blocking the Rainmeter update loop. Explicitly request a run; do not rely on an update interval to spawn a command.
+- Helpers should be read-only with respect to system configuration and skin files. They should not require elevation, change execution policy at system/user scope, or bypass organization-managed policy.
+- Set a predictable noninteractive environment and output encoding. Validate input, quote paths and arguments properly, and safely handle adapter names and other untrusted strings.
+- Use structured, versioned output with reliable record boundaries and completion/error signaling. Parse a complete response, validate fields and bounds, then apply it atomically. Distinguish a successful empty inventory from an incomplete or failed response.
+- Preserve the last valid inventory on a failed scan, clearly indicate stale or unavailable data when relevant, and avoid monitoring an invalid or reassigned target. Reset old sample state when a slot changes identity.
+- Provide a concise reproduction/debug procedure that can run the helper directly. Log useful errors without routinely printing full inventories or sensitive values. Never commit private addresses, hardware identifiers, credentials or logs from the user's environment.
+- If a reviewed downloaded script is blocked by Windows, document the appropriate targeted Unblock step under the applicable local policy. Do not use global execution-policy changes or blanket security bypasses.
+- Make outbound endpoints and polling intervals configurable where useful, disclose what data leaves the machine, and use HTTPS for public-address lookups. Do not send local inventory or diagnostic data to an external lookup service.
+
+## 7. Accuracy and ownership
+
+Each metric must have a defined scope, unit and source. Avoid treating a missing sensor reading as confirmed zero, substituting a plausible value for unavailable data, conflating negotiated capacity with actual throughput, or labeling a system-routed measurement as interface-bound. If a source cannot support a claimed distinction, qualify the result or omit the metric.
+
+### NetworkAdvanced: agreed refactor direction
+
+- Use eight reusable adapter slots, `Adapter1`–`Adapter8`, identified internally by Windows interface GUID; bind native measures to the current supported interface identifier. Do not display slot numbers as interface names.
+- Show all eligible connected interfaces simultaneously. Default to physical and meaningful VPN interfaces; exclude unrelated virtual infrastructure interfaces (WSL, Hyper-V, Docker, etc.) unless explicitly included. Use deterministic ordering: primary route for the chosen IPv4 target first, then alias. Show overflow explicitly.
+- Use native NetIn/NetOut for live per-interface traffic, SysInfo for supported interface properties, PingPlugin for qualified RTT, and a low-frequency inventory for metadata that native measures cannot provide.
+- Public IPv4/IPv6 are externally observed, system-level egress values; a VPN, NAT or proxy may influence them. Internet RTT follows the selected system route to its specified target.
+- Show meaningful local IPv4 and IPv6 addresses, MAC and available gateway information in device rows. Prefer usable global unicast and unique-local IPv6; suppress routine link-local and temporary address clutter. Do not claim an address is definitely stable using a flag that cannot establish it. Declare any address-display capacity or filtering; don't disguise overflow in a tooltip.
+- Show negotiated Ethernet link speed as an adapter characteristic row. Wireless PHY details, SSID/BSSID, RF band/channel, MLO and negotiated wireless RX/TX rates belong to the separate WiFi module. Advanced native Wi-Fi plugin work is deferred.
+- Do not sum per-adapter counters when they can represent the same traffic through a VPN and its physical transport.
+- Native PingPlugin cannot bind a probe to its source interface. Display gateway RTT on an adapter card only when the route to that gateway is verified to use that adapter; invalidate or revalidate on relevant changes. Otherwise show N/A or omit the row as appropriate. Do not claim IPv6 gateway RTT until the actual probe supports it.
+- Refresh Interfaces is a context-menu action. Use only truncation tooltips described in the visual guide.
+- The initial 12-slot, Lua-heavy NetworkAdvanced implementation and its README are provisional. The rules above supersede that prototype as the intended refactor direction; this document itself does not change its behavior.
+
+## 8. Validation and change review
+
+Before merging a functional change:
+
+- Check Rainmeter sections, includes, references, paths, measure types, supported options, units and encoding. Keep the repository free of generated runtime state and machine-specific values.
+- Exercise Lua/helper parsing with normal, empty, malformed, incomplete and failed responses, duplicates and unusually long values. Mock tests are useful but do not establish Windows or Rainmeter runtime compatibility.
+- Test the skin on the declared Windows/Rainmeter baseline: first load, normal updates, refresh, unload/reload, missing dependencies, and visible layout changes. Review Rainmeter's log for warnings and errors.
+- For repeated devices, test zero, one, several, maximum capacity and overflow. Exercise add/remove, reconnect, reordering, changed interface index and stale state. Verify inactive measures stay disabled and do not launch probes.
+- For the network skin, also test Ethernet/Wi-Fi/VPN combinations, IPv4-only and dual-stack if available, route changes, endpoint/probe failure, and truncated fields.
+- Confirm the UI against the visual guide. Verify no unexpected config writes, reload loops or repeated external processes. Measure real CPU/memory/process activity if a performance claim is being made.
+- Update the affected module documentation when its behavior, settings, minimum version or dependencies change. Record untested scenarios explicitly rather than reporting inferred success.
+
+## 9. Reference material
+
+Official Rainmeter documentation is authoritative for configuration and runtime behavior:
+
+- [Rainmeter manual](https://docs.rainmeter.net/manual/)
+- [MeterStyle](https://docs.rainmeter.net/manual/meters/general-options/#MeterStyle)
+- [@Include](https://docs.rainmeter.net/manual/skins/include-option/)
+- [@Inherit](https://docs.rainmeter.net/manual/skins/inherit/)
+- [Lua scripting](https://docs.rainmeter.net/manual/lua-scripting/)
+- [RunCommand](https://docs.rainmeter.net/manual/plugins/runcommand/)
+- [Rainmeter releases](https://github.com/rainmeter/rainmeter/releases)
+
+Community source examples of indexed reusable sections, templates and dynamic assignment (as architectural references, not requirements to copy their layouts or persistence mechanisms):
+
+- [Droptop Four — FolderItems1.ini](https://github.com/Droptop-Four/Droptop-Four/blob/main/Droptop/@Resources/Meters/Include/FolderItems1.ini)
+- [ModernGadgets — DiskConfig.lua](https://github.com/raiguard/ModernGadgets/blob/master/Skins/ModernGadgets/@Resources/Scripts/DiskConfig.lua)
+- [ModernGadgets — disk meter templates](https://github.com/raiguard/ModernGadgets/blob/master/Skins/ModernGadgets/DisksMeter/Templates/Meters.ini)
+
