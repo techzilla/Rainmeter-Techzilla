@@ -10,11 +10,11 @@ Rainmeter 4.5+ syntax and Windows PowerShell 5.1 are retained. No new custom plu
 
 ## Display and data ownership
 
-- Public IPv4 and IPv6 and Internet RTT appear once, at the top of the panel.
+- Public IPv4 and IPv6 and Internet RTT appear once, at the top of the panel. Public, local and gateway IPv6 values use stacked, full-width properties; long addresses wrap at colon boundaries where possible instead of being abbreviated. Keys are regular and muted; values are semibold and brighter, using the common body size.
 - Each card shows the Windows alias and hardware description, Ethernet link speed (asymmetric rates are labeled RX/TX), local IPv4/IPv6, MAC, gateway addresses and qualified gateway RTT when relevant. The mandatory header/body and body/footer dividers frame all cards. Native upload/download measurements appear in the footer.
-- Eight reusable adapter slots are assigned by GUID and displayed in route-priority/alias order. If there are more than eight eligible interfaces, the skin explicitly reports how many are shown. The card row limit is five IPv4 addresses, four IPv6 addresses, one gateway of each family and an explicit count of additional addresses. Routine link-local and temporary IPv6 clutter is suppressed; a global randomized address may be shown if no non-random global address is available, without claiming stability.
+- Eight reusable adapter slots are assigned by GUID and displayed in route-priority/alias order. If there are more than eight eligible interfaces, the skin explicitly reports how many are shown. The card property limit is five IPv4 addresses, four IPv6 addresses, one gateway of each family and an explicit count of additional addresses. Routine link-local and temporary IPv6 clutter is suppressed; a global randomized address may be shown if no non-random global address is available, without claiming stability.
 - The default display includes physical adapters and meaningful connected VPN adapters. Common virtual infrastructure is filtered unless explicitly included.
-- Tooltips contain only the full text of the specific truncated title, description, IPv6 address or asymmetric speed value; no hidden inventory, DNS, GUIDs, indexes or route explanations.
+- Tooltips contain only the full text of the specific truncated title, description or asymmetric speed value; no hidden inventory, DNS, GUIDs, indexes or route explanations.
 - Wireless-specific details and negotiated wireless rates belong to WiFi. Physical and VPN traffic may overlap; do not sum them.
 
 ## Update policy
@@ -27,7 +27,7 @@ Rainmeter 4.5+ syntax and Windows PowerShell 5.1 are retained. No new custom plu
 | Windows inventory + route eligibility | RunCommand / PowerShell | 300 s, startup, changes, manual |
 | Public addresses | WebParser | 900 s |
 
-The Lua controller runs in-process. It assigns native targets by current interface index, preserves the GUID-to-slot association, and supplies card origins, row counts and text. Styles and coordinates remain in static INI. Layout is updated on discovery or invalidation, not rebuilt every second; traffic meters are directly bound to native counters. No files are rewritten and no skin refresh is triggered at runtime. Inactive slots' native measures are disabled. Changed native signatures invalidate old gateway eligibility and pause adapter traffic until discovery confirms the inventory. A failed scan retains the previous cards marked stale, with live interface data unavailable. A successful empty inventory removes the cards.
+The Lua controller runs in-process. It assigns native targets by current interface index, preserves the GUID-to-slot association, and supplies card origins, property offsets, line counts and text. Styles and coordinates remain in static INI. Layout is updated on discovery, invalidation or a change to the number of public IPv6 lines, not rebuilt every second; traffic meters are directly bound to native counters. No files are rewritten and no skin refresh is triggered at runtime. Inactive slots' native measures are disabled. Changed native signatures invalidate old gateway eligibility and pause adapter traffic until discovery confirms the inventory. A failed scan retains the previous cards marked stale, with live interface data unavailable. A successful empty inventory removes the cards.
 
 ## Settings
 

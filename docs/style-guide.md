@@ -62,12 +62,12 @@ Use Segoe UI as the default typeface. Enable antialiasing and accurate text rend
 | --- | --- | --- | --- |
 | Panel title (H1) | styleH1 | 10 | Centered, uppercase, bold |
 | Card/node/group title (H2) | styleH2 | 10 | Left-aligned, natural case, bold |
-| Label | styleLabel | 10 | Left-aligned, normal casing |
-| Value | styleValue | 10 | Right-aligned, stable alignment |
+| Label / key | styleLabel | 10 | Regular (400), muted label color, left-aligned |
+| Property value | styleValue | 10 | Semibold (600), bright value color; right-aligned inline, left-aligned when stacked |
 | Subtitle / secondary text | styleSecondary | 9 | Muted, left-aligned |
-| Emphasized metric | styleMetric | 14 | Larger value, with meaningful label and unit |
+| Emphasized metric | styleMetric | 14 | Bold, larger value, with meaningful regular-weight label and unit |
 
-A card title retains the device's actual name and casing. A tree's child node label uses the normal body role unless it is a heading in its own right. A group heading is optional and must provide context. Use the normal label/value distinction without overemphasizing all metrics. Existing compact-module typography and shadows may be retained until that module is intentionally restyled; the Clock's time display may serve as its header.
+A card title retains the device's actual name and casing. A tree's child node label uses the normal body role unless it is a heading in its own right. A group heading is optional and must provide context. Keys and ordinary values share the same typeface and size; their distinct weights and contrast make the relationship immediately recognizable. Reserve bold for headings and emphasized metrics. Existing compact-module typography and shadows may be retained until that module is intentionally restyled; the Clock's time display may serve as its header.
 
 Shared defaults are drawn from the existing skins and Network prototype. Colors are Rainmeter RGB/RGBA values. Font sizes are Rainmeter font-size values, geometry is in logical skin units. These are initial design tokens, not a claim of pixel-perfect validation across Windows DPI settings.
 
@@ -79,7 +79,11 @@ Shared defaults are drawn from the existing skins and Network prototype. Colors 
 | FontSizeBody | 10 | Label and value |
 | FontSizeSmall | 9 | Subtitle and secondary text |
 | FontSizeMetric | 14 | Emphasized value |
-| ColorText | 255,255,255,220 | Primary text |
+| FontWeightLabel | 400 | Regular property and metric labels |
+| FontWeightValue | 600 | Semibold property values |
+| ColorText | 255,255,255,220 | Primary headings and ordinary foreground |
+| ColorLabel | 174,176,182,255 | Muted property keys |
+| ColorValue | 255,255,255,255 | Bright property values |
 | ColorLegacyText | 255,255,255,205 | Existing compact skins during migration |
 | ColorMuted | 199,200,205,225 | Secondary information |
 | ColorBackground | 33,33,35,245 | Panel surface |
@@ -89,7 +93,7 @@ Shared defaults are drawn from the existing skins and Network prototype. Colors 
 | ColorUpload | 232,184,121,255 | Upload |
 | ColorDownload | 137,200,170,255 | Download |
 
-Reserve accent colors for meaningful data and state, not decoration. Never communicate direction or important status solely through color. Primary labels and values should remain readable on the chosen surface; apply muted text to secondary content only.
+Reserve accent colors for meaningful data and state, not decoration. Never communicate direction or important status solely through color. Primary labels and values must both remain readable on the chosen surface. Muted keys and brighter values reinforce the weight distinction; secondary descriptions remain visually subordinate.
 
 ## 4. Panel, card and tree standards
 
@@ -174,19 +178,27 @@ At the default 280-unit width, compact content edges are 10 and 270; card conten
 
 ## 5. Values and information density
 
+### Property layouts
+
+- **Inline:** left-aligned key and right-aligned value on one row. Use for values that comfortably fit, such as IPv4, MAC, RTT and link speed.
+- **Stacked:** key above a left-aligned, full-width value. Use the same semantic styles, typeface, font size and weights as an inline property. Allocate additional lines when necessary, rather than squeezing long technical identifiers into the right column. All public, local and gateway IPv6 addresses use the stacked pattern; wrap at a colon when practical, preserving every character and the scope identifier. Fully visible wrapped values do not receive tooltips.
+- Stack only long properties that need the extra space; keep ordinary properties inline. A stacked property is a layout primitive, not a card or additional visual container.
+
+### Formatting
+
 - Use familiar technical labels (CPU Usage, GPU Temp, IPv4, MAC, Gateway RTT, Link Speed). Avoid redundant words and unexplained internal abbreviations.
 - Use consistent display units: integer percentages for utilization, °C for temperature, W for power, ms for RTT, Mbps/Gbps for negotiated link speeds and B/s, KB/s, MB/s or GB/s for measured throughput. Use SI decimal scaling for those throughput units; label binary quantities explicitly where applicable.
 - Keep precision appropriate: normally whole percentages and RTT, one decimal for scaled throughput, and enough precision to distinguish negotiated speeds. Do not show spurious precision.
 - Treat zero as a valid value where appropriate. Use `N/A` for unavailable/unsupported data, `Timeout` for an attempted probe that times out, and `Disconnected` for an actual disconnected state. During initialization, use a brief placeholder or status rather than a fabricated value.
 - Do not confuse measured throughput with negotiated link capacity, or link state with Internet reachability.
-- Show full values whenever they fit. Preserve complete IPv4 and MAC addresses on suitable layouts. Long IPv6 addresses and device descriptions may be shortened with an ellipsis when necessary; retain the underlying full value.
+- Preserve complete IPv4, IPv6 and MAC addresses on suitable layouts. Use full-width stacked properties for long IPv6 addresses, allowing wrapping. Device descriptions and other genuinely constrained text may be shortened with an ellipsis when necessary; retain the underlying full value.
 - Check the longest credible labels, values, adapter names and addresses at the chosen width. Avoid overlap, unintended clipping and values changing the horizontal alignment every update.
 
 ## 6. Interaction and tooltips
 
 The skin is primarily a passive display. Essential information must be visible.
 
-- Tooltips are for recovering the full text of a visibly truncated value only, such as a long IPv6 address, an IPv6 gateway or a clipped device description.
+- Tooltips are for recovering the full text of a visibly truncated value only, such as a clipped device description or unusually long inline value.
 - Do not repeat a visible value, explain an obvious metric, announce the refresh interval, describe the collection mechanism, or use tooltips as a hidden inventory or diagnostics panel.
 - No tooltip on an IPv4 address, MAC, speed or other value that already fits. Do not attach unrelated DNS servers, interface indexes, GUIDs or additional addresses to a device description tooltip.
 - Attach an allowed tooltip to its specific truncated value. A tooltip is not a substitute for deciding whether information belongs on the skin.
@@ -200,7 +212,8 @@ The card anatomy applies directly to the agreed Network hierarchy:
 ```text
                     NETWORK
 Public IPv4                     192.0.2.10
-Public IPv6                   2001:db8::…
+Public IPv6
+2001:db8:1234:5678:a1b2:c3d4:e5f6:7890
 Internet RTT                         12 ms
 
   [icon] Ethernet 2
@@ -208,9 +221,12 @@ Internet RTT                         12 ms
   ----------------------------------------
   Link Speed                        2.5 Gbps
   IPv4                           192.168.1.20
-  IPv6                         2001:db8::…
+  IPv6
+  2001:db8:1234:5678:906e:c8da:573a:6acc
   MAC                       02:00:00:00:00:01
   Gateway                        192.168.1.1
+  Gateway IPv6
+  fe80::1%17
   Gateway RTT                           1 ms
   ----------------------------------------
        Upload               Download

@@ -29,20 +29,24 @@ StringCase=None
 
 [styleLabel]
 FontFace=#FontName#
-FontColor=#ColorText#
+FontColor=#ColorLabel#
 FontSize=#FontSizeBody#
+FontWeight=#FontWeightLabel#
 AntiAlias=1
 ClipString=1
 StringAlign=Left
 
 [styleValue]
 FontFace=#FontName#
-FontColor=#ColorText#
+FontColor=#ColorValue#
 FontSize=#FontSizeBody#
+FontWeight=#FontWeightValue#
 AntiAlias=1
 ClipString=1
 StringAlign=Right
-StringStyle=Bold
+
+[styleStackedValue]
+StringAlign=Left
 
 [styleSecondary]
 FontFace=#FontName#
@@ -63,11 +67,12 @@ StringStyle=Bold
 
 [styleMetricLabel]
 FontFace=#FontName#
-FontColor=#ColorText#
+FontColor=#ColorLabel#
+FontSize=#FontSizeBody#
+FontWeight=#FontWeightLabel#
 AntiAlias=1
 ClipString=1
 StringAlign=Center
-FontSize=#FontSizeSmall#
 
 [styleUpload]
 FontColor=#ColorUpload#

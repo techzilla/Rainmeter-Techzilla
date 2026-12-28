@@ -40,8 +40,10 @@ function SKIN:Bang(cmd,a,b,c)
     else error("unexpected bang "..cmd) end
 end
 local function record(idx,id,alias,kind,primary,model,v4,v6,gw4,gw6,ping,mac)
-    return table.concat({'IF',tostring(idx),id,alias,model,kind,tostring(primary),
-        v4,v6,gw4,gw6,tostring(ping),mac},'\t')
+    local fields={'IF',tostring(idx),id,alias,model,kind,tostring(primary),
+        v4,v6,gw4,gw6,tostring(ping),mac}
+    for i,v in ipairs(fields) do fields[i]=v:gsub('%%','%%25') end
+    return table.concat(fields,'\t')
 end
 local a=record(17,'{A}','Ethernet 2','Ethernet',1,'Long hardware description which needs truncating',
     '192.168.1.20','2001:db8:1234:1234:1234:1234:1234:1234','192.168.1.1','fe80::1%17',1,'02:00:00:00:00:01')
@@ -83,19 +85,33 @@ RequestDiscovery(true); assert(runs==1,"prevent overlap")
 assert(discover(a,b)==2)
 assert(opts['Adapter1Title:Text']=='Ethernet 2' and opts['Adapter2Title:Text']=='Wi-Fi')
 assert(opts['Adapter2Icon:Text']=='\238\156\129','Wi-Fi icon must be U+E701')
--- Force the fallback truncation path from an unmeasured hidden meter.
+-- Full-width stacked properties preserve every address, including the tail.
+local function unwrapped(value) return (value:gsub('#CRLF#','')) end
+assert(vars.Adapter1Property3Stack=='1' and vars.Adapter1Property3Align=='Left')
+assert(vars.Adapter1Property2Stack=='0' and vars.Adapter1Property2Align=='Right')
+assert(unwrapped(opts['Adapter1Value3:Text'])=='2001:db8:1234:1234:1234:1234:1234:1234')
+assert(opts['Adapter1Value3:ToolTipText']=='')
+assert(tonumber(vars.Adapter1Property4Offset)==tonumber(vars.Adapter1Property3Offset)+1+tonumber(vars.Adapter1Property3Lines))
+assert(opts['Adapter1Label6:Text']=='Gateway IPv6' and vars.Adapter1Property6Stack=='1')
+assert(unwrapped(opts['Adapter1Value6:Text'])=='fe80::1%17')
+local initialY=tonumber(vars.Adapter1Y)
+-- Even an unmeasurable probe must wrap long IPv6 values without truncation.
 zeroWidth=true
 local ipv6='2001:db8:1234:5678:90ab:cdef:1234:5678'
 measures.measurePublicIPv6={s=ipv6}
 Update()
-assert(opts['meterPublic6:Text']:find('\226\128\166',1,true),'Expected clean U+2026 ellipsis')
-assert(opts['meterPublic6:ToolTipText']==ipv6)
+assert(unwrapped(opts['meterPublic6:Text'])==ipv6)
+assert(opts['meterPublic6:ToolTipText']=='')
+assert(tonumber(vars.PublicIPv6Lines)>1 and tonumber(vars.Adapter1Y)>initialY)
 zeroWidth=false
+measures.measurePublicIPv6={s='2001:db8::1'}
+Update()
+assert(vars.PublicIPv6Lines=='1' and tonumber(vars.Adapter1Y)==initialY)
 assert(enabled.Adapter1Traffic and enabled.Adapter2Traffic and enabled.Adapter1Ping and not enabled.Adapter2Ping)
 assert(visible.Adapter1HeaderDivider and visible.Adapter1FooterDivider and not visible.Adapter3Background)
 assert(opts['Adapter1Model:ToolTipText']~='' and opts['Adapter2Model:ToolTipText']=='')
 assert(opts['Adapter1Value2:ToolTipText']=='')
-assert(opts['Adapter1Value3:ToolTipText']~='')
+assert(opts['Adapter1Value3:ToolTipText']=='')
 assert(tonumber(vars.Adapter2Y)>tonumber(vars.Adapter1Y))
 -- Ensure the gateway RTT row is visible, routed to the expected target, and
 -- reports actual ping results (including a failed or ineligible probe).

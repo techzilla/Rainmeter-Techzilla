@@ -64,6 +64,11 @@ def check(path):
         if "meter" in opts and name!="meterpanel" and "probe" not in name:
             assert "meterstyle" in opts,(path,name)
     assert "stylecard" in sections and "styleh1" in sections
+    assert sections["stylelabel"]["fontweight"]=="#FontWeightLabel#"
+    assert sections["stylevalue"]["fontweight"]=="#FontWeightValue#"
+    assert sections["stylelabel"]["fontface"]==sections["stylevalue"]["fontface"]
+    assert sections["stylelabel"]["fontsize"]==sections["stylevalue"]["fontsize"]
+    assert variables["fontweightlabel"]=="400" and variables["fontweightvalue"]=="600"
     assert "meterpanel" in sections and sections["meterpanel"]["meterstyle"]=="stylePanel"
     if path.parent.name=="Network":
         for i in range(1,9):
@@ -73,6 +78,11 @@ def check(path):
             for suffix in ("background","headerdivider","footerdivider","upvalue","downvalue"):
                 assert "meter" in sections[p+suffix],(p,suffix)
         assert not any(re.match(r"adapter(?:9|1\d)",n) for n in sections)
+        assert sections["meterpublic6"]["meterstyle"]=="styleValue|styleStackedValue"
+        for i in range(1,9):
+            for r in range(1,16):
+                prop=f"adapter{i}property{r}"
+                assert all(prop+k in variables for k in ("offset","stack","lines","align"))
     else:
         assert not any(o.get("measure","").lower()=="script" for o in sections.values())
     return sum("meter" in v for v in sections.values()),sum("measure" in v for v in sections.values())

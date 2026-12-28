@@ -33,7 +33,14 @@ def measures():
 
 def meters():
     result = [WARNING]
-    # Only layout definitions here; no mutable state or per-device styling.
+    # Property slots have dynamic offsets, span, and alignment. Their geometry stays in INI.
+    defaults = []
+    for i in range(1, SLOTS+1):
+        for r in range(1, ROWS+1):
+            p = f"Adapter{i}Property{r}"
+            defaults.extend((p+"Offset=0", p+"Stack=0", p+"Lines=1", p+"Align=Right"))
+    result.append(section("Variables", *defaults))
+    # Only layout definitions here; no per-device styling.
     result.append(section("styleAdapterMeter", "Hidden=1", "DynamicVariables=1", "UpdateDivider=-1"))
     for i in range(1, SLOTS + 1):
         p = f"Adapter{i}"
@@ -57,21 +64,25 @@ def meters():
         result.append(card("HeaderDivider", "Image", "styleDivider", "X=#CardLeft#",
             f"Y=({y}+#CardHeaderHeight#)", "W=#CardContentWidth#"))
         for r in range(1, ROWS+1):
-            offset = f"({body}+{r-1}*#RowHeight#)"
-            result.append(card(f"Label{r}", "String", "styleLabel", "X=#CardLeft#", "Y="+offset,
+            prop = f"{p}Property{r}"
+            stack, lines = f"#{prop}Stack#", f"#{prop}Lines#"
+            offset = f"{body}+#{prop}Offset#*#RowHeight#"
+            result.append(card(f"Label{r}", "String", "styleLabel", "X=#CardLeft#", f"Y=({offset})",
                 "W=#CardLabelWidth#", "H=#RowHeight#"))
-            result.append(card(f"Value{r}", "String", "styleValue", "X=#CardRight#", "Y="+offset,
-                "W=#CardValueWidth#", "H=#RowHeight#"))
+            result.append(card(f"Value{r}", "String", "styleValue",
+                f"X=(#CardRight#-{stack}*#CardContentWidth#)", f"Y=({offset}+{stack}*#RowHeight#)",
+                f"W=(#CardValueWidth#+{stack}*(#CardContentWidth#-#CardValueWidth#))",
+                f"H=({lines}*#RowHeight#)", f"StringAlign=#{prop}Align#"))
         result.append(card("FooterDivider", "Image", "styleDivider", "X=#CardLeft#",
             f"Y=({footer})", "W=#CardContentWidth#"))
         for name, kind, source, frac in (("Up", "Upload", "Out", "1"), ("Down", "Download", "In", "3")):
             xpos = f"X=(#CardLeft#+{frac}*#CardContentWidth#/4)"
             result.append(card(name+"Label", "String", f"styleMetricLabel|style{kind}", xpos,
-                f"Y=({footer}+#DividerThickness#+#DividerGap#)", "W=(#CardContentWidth#/2)", "H=16",
+                f"Y=({footer}+#DividerThickness#+#DividerGap#)", "W=(#CardContentWidth#/2)", "H=#RowHeight#",
                 "Text="+kind))
             result.append(card(name+"Value", "String", f"styleMetric|style{kind}", xpos,
-                f"Y=({footer}+#DividerThickness#+#DividerGap#+16)", "W=(#CardContentWidth#/2)",
-                "H=(#CardFooterHeight#-16)", "MeasureName="+p+source, "Text=N/A",
+                f"Y=({footer}+#DividerThickness#+#DividerGap#+#RowHeight#)", "W=(#CardContentWidth#/2)",
+                "H=(#CardFooterHeight#-#RowHeight#)", "MeasureName="+p+source, "Text=N/A",
                 "AutoScale=2", "NumOfDecimals=1"))
     return "".join(result).rstrip()+"\n"
 
