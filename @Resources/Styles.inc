@@ -56,6 +56,15 @@ FontSize=#FontSizeSmall#
 FontColor=#ColorMuted#
 StringAlign=Left
 
+[stylePrimaryDisplay]
+FontFace=#FontName#
+FontColor=#ColorValue#
+FontSize=#FontSizePrimaryDisplay#
+FontWeight=#FontWeightValue#
+AntiAlias=1
+ClipString=1
+StringAlign=LeftCenter
+
 [styleMetric]
 FontFace=#FontName#
 FontColor=#ColorText#

@@ -6,6 +6,7 @@ FontSizeH2=10
 FontSizeBody=10
 FontSizeSmall=9
 FontSizeMetric=14
+FontSizePrimaryDisplay=24
 FontWeightLabel=400
 FontWeightValue=600
 ColorText=255,255,255,220

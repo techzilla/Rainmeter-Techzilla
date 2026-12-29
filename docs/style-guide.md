@@ -66,8 +66,9 @@ Use Segoe UI as the default typeface. Enable antialiasing and accurate text rend
 | Property value | styleValue | 10 | Semibold (600), bright value color; right-aligned inline, left-aligned when stacked |
 | Subtitle / secondary text | styleSecondary | 9 | Muted, left-aligned |
 | Emphasized metric | styleMetric | 14 | Bold, larger value, with meaningful regular-weight label and unit |
+| Primary display | stylePrimaryDisplay | 24 | Semibold (600), bright value, for a dominant reading such as the time |
 
-A card title retains the device's actual name and casing. A tree's child node label uses the normal body role unless it is a heading in its own right. A group heading is optional and must provide context. Keys and ordinary values share the same typeface and size; their distinct weights and contrast make the relationship immediately recognizable. Reserve bold for headings and emphasized metrics. Existing compact-module typography and shadows may be retained until that module is intentionally restyled; the Clock's time display may serve as its header.
+A card title retains the device's actual name and casing. A tree's child node label uses the normal body role unless it is a heading in its own right. A group heading is optional and must provide context. Keys and ordinary values share the same typeface and size; their distinct weights and contrast make the relationship immediately recognizable. Reserve bold for headings and emphasized metrics. Existing compact-module typography and shadows may be retained until that module is intentionally restyled; a primary display can replace the conventional title when the main reading identifies the component itself. The Clock uses a horizontal composition with the enlarged time at left and the weekday above the date at right; these are contextual peers, not key/value properties.
 
 Shared defaults are drawn from the existing skins and Network prototype. Colors are Rainmeter RGB/RGBA values. Font sizes are Rainmeter font-size values, geometry is in logical skin units. These are initial design tokens, not a claim of pixel-perfect validation across Windows DPI settings.
 
@@ -79,6 +80,7 @@ Shared defaults are drawn from the existing skins and Network prototype. Colors 
 | FontSizeBody | 10 | Label and value |
 | FontSizeSmall | 9 | Subtitle and secondary text |
 | FontSizeMetric | 14 | Emphasized value |
+| FontSizePrimaryDisplay | 24 | Dominant primary display |
 | FontWeightLabel | 400 | Regular property and metric labels |
 | FontWeightValue | 600 | Semibold property values |
 | ColorText | 255,255,255,220 | Primary headings and ordinary foreground |
@@ -99,7 +101,7 @@ Reserve accent colors for meaningful data and state, not decoration. Never commu
 
 ### Panel
 
-The panel is the root surface for one loadable skin. It has a header and a body. The default header is a single centered uppercase title, with the existing Clock exception described above. Use vertical spacing to separate panel title and body; **do not add a panel-header divider by default**. Mandatory internal dividers are a distinguishing feature of cards, not a requirement for every panel or group.
+The panel is the root surface for one loadable skin. It has a header and a body. The default header is a single centered uppercase title, except for purpose-driven primary displays such as Clock, described above. Use vertical spacing to separate panel title and body; **do not add a panel-header divider by default**. Mandatory internal dividers are a distinguishing feature of cards, not a requirement for every panel or group.
 
 Compact skins use the familiar Illustro geometry and can retain the shared `#@#Background.png`. A single panel may contain multiple vertically arranged groups, cards or a tree. Panel-wide measurements precede instance-level measurements. Do not turn each detected device into its own independent skin, tab or page when multiple devices can be shown together.
 
@@ -174,15 +176,16 @@ Use named geometry tokens. The default width preserves the approved Network appe
 | TreeIndent | 14 | Indentation per depth |
 | TreeConnectorThickness | 1 | Branch connector stroke |
 
-At the default 280-unit width, compact content edges are 10 and 270; card content edges are 20 and 260. Every panel title is centered at 140. Calculate edges and positions from the common width and the applicable padding. Use the shared row pitch and stretch/allocate space when a larger font requires it. Do not reduce font sizes to fit unbounded text; use the truncation policy in the next section.
+At the default 280-unit width, compact content edges are 10 and 270; card content edges are 20 and 260. Conventional panel titles are centered at 140; purpose-driven primary displays can use another alignment. Calculate edges and positions from the common width and the applicable padding. Use the shared row pitch and stretch/allocate space when a larger font requires it. Do not reduce font sizes to fit unbounded text; use the truncation policy in the next section.
 
 ## 5. Values and information density
 
 ### Property layouts
 
-- **Inline:** left-aligned key and right-aligned value on one row. Use for values that comfortably fit, such as IPv4, MAC, RTT and link speed.
-- **Stacked:** key above a left-aligned, full-width value. Use the same semantic styles, typeface, font size and weights as an inline property. Allocate additional lines when necessary, rather than squeezing long technical identifiers into the right column. All public, local and gateway IPv6 addresses use the stacked pattern; wrap at a colon when practical, preserving every character and the scope identifier. Fully visible wrapped values do not receive tooltips.
-- Stack only long properties that need the extra space; keep ordinary properties inline. A stacked property is a layout primitive, not a card or additional visual container.
+- **Inline:** left-aligned key and right-aligned value on one row. Use for values that comfortably fit, such as MAC, RTT and link speed.
+- **Stacked:** key above a left-aligned, full-width value. Use the same semantic styles, typeface, font size and weights as an inline property. Allocate additional lines when necessary, rather than squeezing long technical identifiers into the right column. Wrap long identifiers at sensible boundaries, preserving every character. Fully visible wrapped values do not receive tooltips.
+- **Grouped values:** one purpose label above a left-aligned, full-width list of related values. Use when the values form a natural set rather than repeating labels per item. Network uses Public addresses, Local addresses and Gateway addresses, with IPv4 first and IPv6 next; their formats identify the protocol. Give each address its own line and wrap a long address at a balanced colon boundary when practical, preserving any scope identifier. Separate groups and the ordinary inline properties with the shared GroupGap, without extra dividers or containers. Omit empty local/gateway groups; show N/A when neither public address is available.
+- Keep ordinary scalar properties inline. A stacked property or grouped list is a layout primitive, not a card or additional visual container.
 
 ### Formatting
 
@@ -191,7 +194,7 @@ At the default 280-unit width, compact content edges are 10 and 270; card conten
 - Keep precision appropriate: normally whole percentages and RTT, one decimal for scaled throughput, and enough precision to distinguish negotiated speeds. Do not show spurious precision.
 - Treat zero as a valid value where appropriate. Use `N/A` for unavailable/unsupported data, `Timeout` for an attempted probe that times out, and `Disconnected` for an actual disconnected state. During initialization, use a brief placeholder or status rather than a fabricated value.
 - Do not confuse measured throughput with negotiated link capacity, or link state with Internet reachability.
-- Preserve complete IPv4, IPv6 and MAC addresses on suitable layouts. Use full-width stacked properties for long IPv6 addresses, allowing wrapping. Device descriptions and other genuinely constrained text may be shortened with an ellipsis when necessary; retain the underlying full value.
+- Preserve complete IPv4, IPv6 and MAC addresses on suitable layouts. Use full-width address groups for IP addresses, allowing wrapping. Device descriptions and other genuinely constrained text may be shortened with an ellipsis when necessary; retain the underlying full value.
 - Check the longest credible labels, values, adapter names and addresses at the chosen width. Avoid overlap, unintended clipping and values changing the horizontal alignment every update.
 
 ## 6. Interaction and tooltips
@@ -211,29 +214,32 @@ The card anatomy applies directly to the agreed Network hierarchy:
 
 ```text
                     NETWORK
-Public IPv4                     192.0.2.10
-Public IPv6
+Public addresses
+192.0.2.10
 2001:db8:1234:5678:a1b2:c3d4:e5f6:7890
+
 Internet RTT                         12 ms
 
   [icon] Ethernet 2
          Adapter description
   ----------------------------------------
-  Link Speed                        2.5 Gbps
-  IPv4                           192.168.1.20
-  IPv6
+  Local addresses
+  192.168.1.20
   2001:db8:1234:5678:906e:c8da:573a:6acc
-  MAC                       02:00:00:00:00:01
-  Gateway                        192.168.1.1
-  Gateway IPv6
+
+  Gateway addresses
+  192.168.1.1
   fe80::1%17
+
+  MAC                       02:00:00:00:00:01
+  Link Speed                        2.5 Gbps
   Gateway RTT                           1 ms
   ----------------------------------------
        Upload               Download
       24.1 KB/s             3.8 MB/s
 ```
 
-The upload and download labels and their larger values use their respective accent colors. Additional connected interfaces use the same card pattern. Ethernet link speed belongs in a characteristic row; wireless PHY and negotiated Wi-Fi link rates belong in the WiFi module. The example is conceptual, with illustrative addresses rather than pixel-exact artwork.
+The address group labels are regular and muted, and values are semibold and bright. The upload and download labels and their larger values use their respective accent colors. Additional connected interfaces use the same card pattern. Ethernet link speed belongs in a characteristic row; wireless PHY and negotiated Wi-Fi link rates belong in the WiFi module. The example is conceptual, with illustrative addresses rather than pixel-exact artwork.
 
 ## 8. Review checklist
 

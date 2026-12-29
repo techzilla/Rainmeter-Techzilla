@@ -85,28 +85,43 @@ RequestDiscovery(true); assert(runs==1,"prevent overlap")
 assert(discover(a,b)==2)
 assert(opts['Adapter1Title:Text']=='Ethernet 2' and opts['Adapter2Title:Text']=='Wi-Fi')
 assert(opts['Adapter2Icon:Text']=='\238\156\129','Wi-Fi icon must be U+E701')
--- Full-width stacked properties preserve every address, including the tail.
+-- Address groups share a single label and retain every character of every value.
 local function unwrapped(value) return (value:gsub('#CRLF#','')) end
-assert(vars.Adapter1Property3Stack=='1' and vars.Adapter1Property3Align=='Left')
-assert(vars.Adapter1Property2Stack=='0' and vars.Adapter1Property2Align=='Right')
-assert(unwrapped(opts['Adapter1Value3:Text'])=='2001:db8:1234:1234:1234:1234:1234:1234')
-assert(opts['Adapter1Value3:ToolTipText']=='')
-assert(tonumber(vars.Adapter1Property4Offset)==tonumber(vars.Adapter1Property3Offset)+1+tonumber(vars.Adapter1Property3Lines))
-assert(opts['Adapter1Label6:Text']=='Gateway IPv6' and vars.Adapter1Property6Stack=='1')
-assert(unwrapped(opts['Adapter1Value6:Text'])=='fe80::1%17')
+assert(opts['Adapter1Label1:Text']=='Local addresses' and vars.Adapter1Property1Stack=='1')
+assert(vars.Adapter1Property1Align=='Left' and vars.Adapter1Property2Align=='Left')
+assert(unwrapped(opts['Adapter1Value1:Text'])=='192.168.1.20'..'2001:db8:1234:1234:1234:1234:1234:1234')
+assert(opts['Adapter1Value1:Text']:match('^192%.168%.1%.20#CRLF#'))
+assert(opts['Adapter1Value1:ToolTipText']=='')
+assert(opts['Adapter1Label2:Text']=='Gateway addresses')
+assert(unwrapped(opts['Adapter1Value2:Text'])=='192.168.1.1fe80::1%17')
+assert(opts['Adapter1Label3:Text']=='MAC' and vars.Adapter1Property3Stack=='0')
+assert(vars.Adapter1Property3Align=='Right')
+assert(tonumber(vars.Adapter1Property2Offset)==(1+tonumber(vars.Adapter1Property1Lines))*20+6)
+assert(tonumber(vars.Adapter1Property3Offset)==tonumber(vars.Adapter1Property2Offset)+(1+tonumber(vars.Adapter1Property2Lines))*20+6)
+assert(tonumber(vars.Adapter1Property4Offset)==tonumber(vars.Adapter1Property3Offset)+20)
+assert(opts['Adapter2Label1:Text']=='Local addresses' and opts['Adapter2Value1:Text']=='192.168.2.20')
+assert(opts['Adapter2Label2:Text']=='Gateway addresses' and opts['Adapter2Value2:Text']=='192.168.2.1')
 local initialY=tonumber(vars.Adapter1Y)
--- Even an unmeasurable probe must wrap long IPv6 values without truncation.
+-- Public group omits unavailable families, and all visible addresses remain whole.
+assert(opts['meterPublicAddresses:Text']=='N/A')
 zeroWidth=true
 local ipv6='2001:db8:1234:5678:90ab:cdef:1234:5678'
+measures.measurePublicIPv4={s='192.0.2.10'}
 measures.measurePublicIPv6={s=ipv6}
 Update()
-assert(unwrapped(opts['meterPublic6:Text'])==ipv6)
-assert(opts['meterPublic6:ToolTipText']=='')
-assert(tonumber(vars.PublicIPv6Lines)>1 and tonumber(vars.Adapter1Y)>initialY)
+assert(unwrapped(opts['meterPublicAddresses:Text'])=='192.0.2.10'..ipv6)
+assert(opts['meterPublicAddresses:ToolTipText']=='')
+assert(tonumber(vars.PublicAddressLines)>2 and tonumber(vars.Adapter1Y)>initialY)
 zeroWidth=false
+PublicFailed(4)
 measures.measurePublicIPv6={s='2001:db8::1'}
 Update()
-assert(vars.PublicIPv6Lines=='1' and tonumber(vars.Adapter1Y)==initialY)
+assert(opts['meterPublicAddresses:Text']=='2001:db8::1')
+assert(vars.PublicAddressLines=='1' and tonumber(vars.Adapter1Y)==initialY)
+PublicReady(4); PublicFailed(6); Update()
+assert(opts['meterPublicAddresses:Text']=='192.0.2.10')
+PublicFailed(4); Update()
+assert(opts['meterPublicAddresses:Text']=='N/A')
 assert(enabled.Adapter1Traffic and enabled.Adapter2Traffic and enabled.Adapter1Ping and not enabled.Adapter2Ping)
 assert(visible.Adapter1HeaderDivider and visible.Adapter1FooterDivider and not visible.Adapter3Background)
 assert(opts['Adapter1Model:ToolTipText']~='' and opts['Adapter2Model:ToolTipText']=='')
@@ -116,7 +131,7 @@ assert(tonumber(vars.Adapter2Y)>tonumber(vars.Adapter1Y))
 -- Ensure the gateway RTT row is visible, routed to the expected target, and
 -- reports actual ping results (including a failed or ineligible probe).
 local function gatewayValue(slot)
-    for r=1,15 do
+    for r=1,6 do
         local p='Adapter'..slot
         if visible[p..'Label'..r] and opts[p..'Label'..r..':Text']=='Gateway RTT' then
             return opts[p..'Value'..r..':Text']
@@ -143,6 +158,17 @@ assert(discover(a,a)==2 and logs==1 and not enabled.Adapter1Ping and not enabled
 assert(opts['meterNotice:Text']=='Adapter inventory stale')
 assert(discover(a,a)==2 and logs==1,"deduplicate failure log")
 assert(discover(a)==1 and enabled.Adapter1Traffic and not visible.Adapter2Background)
+-- Multiple addresses fill one group, preserve the explicit family limits
+-- and fit all six semantic properties in the worst-case Ethernet card.
+local many=record(17,'{A}','Ethernet 2','Ethernet',1,'Model',
+    '192.168.1.20;192.168.1.21;192.168.1.22;192.168.1.23;192.168.1.24;192.168.1.25',
+    '2001:db8::1;2001:db8::2;2001:db8::3;2001:db8::4;2001:db8::5',
+    '192.168.1.1;192.168.1.2','fe80::1%17;fe80::2%17',1,'02:00:00:00:00:01')
+assert(discover(many)==1)
+assert(opts['Adapter1Value1:Text']=='192.168.1.20#CRLF#192.168.1.21#CRLF#192.168.1.22#CRLF#192.168.1.23#CRLF#192.168.1.24#CRLF#2001:db8::1#CRLF#2001:db8::2#CRLF#2001:db8::3#CRLF#2001:db8::4')
+assert(vars.Adapter1Property1Lines=='9')
+assert(opts['Adapter1Value2:Text']=='192.168.1.1#CRLF#fe80::1%17')
+assert(opts['Adapter1Label6:Text']=='More addresses' and opts['Adapter1Value6:Text']=='+4')
 local all={}
 for i=1,9 do all[i]=record(i,'{id'..i..'}','Adapter '..i,'Ethernet',i==1 and 1 or 0,'Model',
     '192.0.2.'..i,'','','',0,'') end

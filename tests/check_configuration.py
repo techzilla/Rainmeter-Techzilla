@@ -78,12 +78,21 @@ def check(path):
             for suffix in ("background","headerdivider","footerdivider","upvalue","downvalue"):
                 assert "meter" in sections[p+suffix],(p,suffix)
         assert not any(re.match(r"adapter(?:9|1\d)",n) for n in sections)
-        assert sections["meterpublic6"]["meterstyle"]=="styleValue|styleStackedValue"
+        assert sections["meterpublicaddresses"]["meterstyle"]=="styleValue|styleStackedValue"
+        assert "meterlabelpublic4" not in sections and "meterlabelpublic6" not in sections
+        assert "publicaddresslines" in variables
         for i in range(1,9):
-            for r in range(1,16):
+            assert f"adapter{i}bodyheight" in variables
+            assert f"adapter{i}label7" not in sections
+            for r in range(1,7):
                 prop=f"adapter{i}property{r}"
                 assert all(prop+k in variables for k in ("offset","stack","lines","align"))
     else:
+        if path.parent.name=="Clock":
+            assert sections["metertime"]["meterstyle"]=="stylePrimaryDisplay"
+            assert sections["meterday"]["stringalign"]==sections["meterdate"]["stringalign"]=="Right"
+            assert sections["styleprimarydisplay"]["fontweight"]=="#FontWeightValue#"
+            assert int(variables["fontsizeprimarydisplay"])>int(variables["fontsizemetric"])
         assert not any(o.get("measure","").lower()=="script" for o in sections.values())
     return sum("meter" in v for v in sections.values()),sum("measure" in v for v in sections.values())
 
