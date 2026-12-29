@@ -17,7 +17,7 @@ def measures():
         p = f"Adapter{i}"
         for suffix, kind in (("In", "NetIn"), ("Out", "NetOut")):
             result.append(section(p+suffix, "Measure="+kind, "Interface=Best",
-                "DynamicVariables=1", "Disabled=1", "Group="+p+"Traffic"))
+                "DynamicVariables=1", "Disabled=1", "AverageSize=#LiveUpdateDivider#", "Group="+p+"Traffic"))
         for suffix, kind in (
             ("Alias", "ADAPTER_ALIAS"), ("IP", "IP_ADDRESS"),
             ("Gateway", "GATEWAY_ADDRESS_V4"), ("Status", "ADAPTER_STATUS"),

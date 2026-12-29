@@ -47,6 +47,46 @@ def check(path):
             sections[key].update(opts)
         else: sections[key]=opts
     variables=sections["variables"]
+    base_ms=int(sections["rainmeter"]["update"])
+    def cadence(name, rate="updatedivider"):
+        value=sections[name].get(rate,"1")
+        if value.startswith("#") and value.endswith("#"):
+            value=variables[value[1:-1].lower()]
+        return base_ms*int(value)
+    module=path.parent.name
+    assert base_ms=={"Clock":5000,"System":2000,"GPU":2000,"Disk":2000,"Wifi":5000,"Network":1000}[module]
+    if module=="System":
+        for n in ("measureram","measurecommit","metervalueram","metervaluecommit"):
+            assert cadence(n)==6000,(path,n)
+    if module=="Disk":
+        for n in ("measureuseddisk1","measureuseddisk2","metervaluedisk1","metervaluedisk2"):
+            if n in sections:
+                assert cadence(n)==60000,(path,n)
+        assert cadence("measurediskreadraw")==cadence("measurediskwriteraw")==2000
+    if module=="Wifi":
+        for direction in ("rx","tx"):
+            raw=sections[f"measure{direction}raw"]
+            calc=sections[f"measure{direction}"]
+            meter=sections[f"metervalue{direction}"]
+            assert cadence(f"measure{direction}raw")==cadence(f"measure{direction}")==5000
+            assert raw["wifiinfotype"].lower()==direction+"rate"
+            assert calc["formula"]==f"(measure{direction.upper()}Raw * 1000)"
+            assert '%1bps' in calc["iffalseaction"] and 'N/A' in calc["iftrueaction"]
+            assert meter["autoscale"]=="2" and meter["numofdecimals"]=="1" and meter["text"]=="N/A"
+    if module=="Network":
+        assert cadence("measurelayout")==2000
+        assert cadence("measurepublicipv4","updaterate")==cadence("measurepublicipv6","updaterate")==900000
+        assert cadence("measureinternetping","updaterate")==5000
+        for n in ("bestalias","bestip","bestgateway","beststatus"):
+            assert cadence(n)==5000
+        for i in range(1,9):
+            for suffix in ("in","out"):
+                name=f"adapter{i}{suffix}"
+                assert cadence(name)==1000
+                assert sections[name]["averagesize"]=="#LiveUpdateDivider#"
+            assert cadence(f"adapter{i}ping","updaterate")==5000
+            for suffix in ("alias","ip","gateway","status","rxspeed","txspeed"):
+                assert cadence(f"adapter{i}{suffix}")==5000
     assert sections["rainmeter"]["skinwidth"]=="#PanelWidth#", path
     assert variables["panelwidth"]==dict(raw_sections(ROOT / "@Resources" / "Theme.inc"))["Variables"]["panelwidth"], path
     assert not any("panelwidth" in o for n,o in raw_sections(path) if n.lower()=="variables"), path

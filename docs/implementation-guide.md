@@ -146,22 +146,25 @@ If repetition cannot be expressed cleanly through the supported INI constructs, 
 
 ## 5. Collection and update policy
 
-Measure cadence should follow the volatility and cost of the underlying data; a one-second skin update does not require every source to execute every second.
+Measure cadence should follow the volatility and cost of the underlying data. Use a slower skin update where practical; use separate measure or meter dividers when their intervals differ. Static labels and backgrounds update only at load/refresh unless their geometry changes dynamically.
 
-| Example | Preferred method | Starting interval |
+| Example | Preferred method | Suite default |
 | --- | --- | --- |
-| CPU, memory, network/disk throughput | Native measure or bundled plugin | 1 s |
-| Link status, link speed, native address checks | SysInfo or equivalent | 5 s |
+| Clock time, weekday, date | Native Time | 5 s |
+| CPU/GPU usage, temperature, power, disk throughput | Native measure or bundled plugin | 2 s |
+| System memory and commit | Native measure | 6 s (three 2 s updates) |
+| Network throughput | NetIn / NetOut | 1 s sampling, 2 s rolling average and display |
+| Link status, link speed, native address checks, Wi-Fi readings | SysInfo / WiFiStatus | 5 s |
 | ICMP RTT | Bundled PingPlugin | 5 s |
-| Disk capacity/utilization | Native measure | 30 s |
+| Disk capacity/utilization | Native measure | 60 s |
 | Adapter inventory, all addresses, identity, route eligibility | RunCommand + PowerShell when necessary | 300 s |
 | Public-address lookup | WebParser | 900 s |
 
-Adjust to the actual data source and justify exceptions. Note the distinction between elapsed seconds, update-divider cycles and each plugin's own polling options. Group native measures by lifecycle and disable inactive-instance work.
+Adjust to the actual data source and justify exceptions. Note the distinction between elapsed seconds, update-divider cycles and each plugin's own polling options. Network retains its 1 s base to preserve native counter units (see [Rainmeter Net measures](https://docs.rainmeter.net/manual/measures/net/)), but its controller and traffic display run every 2 s. Its discovery, cooldown, and warm-up deadlines are expressed in elapsed nominal seconds, rather than number of controller callbacks. Group native measures by lifecycle and disable inactive-instance work. Keep data and dependent meter divisors in sync. When a slower interval is required, verify that unit-sensitive measures remain correct.
 
 Run expensive discovery once at startup, periodically at its slower cadence, on explicit user refresh, and earlier when relevant inexpensive native signals indicate a meaningful change. Debounce/cool down automatic discovery (starting value: 15 seconds) and allow transient connection state to settle. Permit one discovery process in flight; do not spawn another every skin update or schedule overlapping scans. A secondary device that changes without affecting monitored signatures can wait for the next inventory.
 
-Prefer native formatting of directly bound values. In Lua, compare previous state before issuing bangs, avoid repeated option writes, and recompute layout only when its inputs change. Separate acquisition failures from ordinary polling: do not continuously log the same failure, retry in a tight loop or blank a valid inventory because of a partial response.
+Prefer native formatting of directly bound values. WiFiStatus RXRate/TXRate provide SI kilobits per second; convert to bits per second before applying native decimal AutoScale with a bps suffix so that Mbps and Gbps scale consistently. Show N/A for unavailable rates. In Lua, compare previous state before issuing bangs, avoid repeated option writes, and recompute layout only when its inputs change. Separate acquisition failures from ordinary polling: do not continuously log the same failure, retry in a tight loop or blank a valid inventory because of a partial response.
 
 ## 6. External helpers and data contracts
 

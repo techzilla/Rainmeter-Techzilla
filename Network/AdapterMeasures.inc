@@ -4,6 +4,7 @@ Measure=NetIn
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter1Traffic
 
 [Adapter1Out]
@@ -11,6 +12,7 @@ Measure=NetOut
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter1Traffic
 
 [Adapter1Alias]
@@ -82,6 +84,7 @@ Measure=NetIn
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter2Traffic
 
 [Adapter2Out]
@@ -89,6 +92,7 @@ Measure=NetOut
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter2Traffic
 
 [Adapter2Alias]
@@ -160,6 +164,7 @@ Measure=NetIn
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter3Traffic
 
 [Adapter3Out]
@@ -167,6 +172,7 @@ Measure=NetOut
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter3Traffic
 
 [Adapter3Alias]
@@ -238,6 +244,7 @@ Measure=NetIn
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter4Traffic
 
 [Adapter4Out]
@@ -245,6 +252,7 @@ Measure=NetOut
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter4Traffic
 
 [Adapter4Alias]
@@ -316,6 +324,7 @@ Measure=NetIn
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter5Traffic
 
 [Adapter5Out]
@@ -323,6 +332,7 @@ Measure=NetOut
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter5Traffic
 
 [Adapter5Alias]
@@ -394,6 +404,7 @@ Measure=NetIn
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter6Traffic
 
 [Adapter6Out]
@@ -401,6 +412,7 @@ Measure=NetOut
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter6Traffic
 
 [Adapter6Alias]
@@ -472,6 +484,7 @@ Measure=NetIn
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter7Traffic
 
 [Adapter7Out]
@@ -479,6 +492,7 @@ Measure=NetOut
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter7Traffic
 
 [Adapter7Alias]
@@ -550,6 +564,7 @@ Measure=NetIn
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter8Traffic
 
 [Adapter8Out]
@@ -557,6 +572,7 @@ Measure=NetOut
 Interface=Best
 DynamicVariables=1
 Disabled=1
+AverageSize=#LiveUpdateDivider#
 Group=Adapter8Traffic
 
 [Adapter8Alias]

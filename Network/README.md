@@ -21,11 +21,14 @@ Rainmeter 4.5+ syntax and Windows PowerShell 5.1 are retained. No new custom plu
 
 | Function | Method | Default |
 | --- | --- | --- |
-| Adapter traffic | NetIn / NetOut | 1 s |
+| Adapter traffic | NetIn / NetOut | 1 s native sample; 2 s rolling average and display |
+| Layout controller / live-value refresh | Lua | 2 s |
 | Native adapter status/address/link speed | SysInfo | 5 s |
 | Internet and eligible IPv4 gateway ICMP | PingPlugin | 5 s |
 | Windows inventory + route eligibility | RunCommand / PowerShell | 300 s, startup, changes, manual |
 | Public addresses | WebParser | 900 s |
+
+Rainmeter requires one-second NetIn/NetOut sampling for straightforward bytes-per-second measurements. We preserve the 1000 ms base for those native samples, while averaging two samples and refreshing the throughput display and Lua controller every two seconds. Native state and ping measures retain their five-second cadence. Discovery, cooldown and warm-up timing are counted in nominal seconds, not the number of controller calls.
 
 The Lua controller runs in-process. It assigns native targets by current interface index, preserves the GUID-to-slot association, and supplies card origins, pixel offsets, line counts, body heights and text. Styles and coordinates remain in static INI. Layout is updated on discovery, invalidation or a change to the height of the public address group, not rebuilt every second; traffic meters are directly bound to native counters. No files are rewritten and no skin refresh is triggered at runtime. Inactive slots' native measures are disabled. Changed native signatures invalidate old gateway eligibility and pause adapter traffic until discovery confirms the inventory. A failed scan retains the previous cards marked stale, with live interface data unavailable. A successful empty inventory removes the cards.
 
@@ -33,6 +36,7 @@ The Lua controller runs in-process. It assigns native targets by current interfa
 
 Edit Variables in Network.ini and refresh the skin.
 
+- `LiveUpdateDivider=2`: controller and visible throughput cadence in one-second skin ticks, also the native traffic averaging window. Keep the skin base at 1000 ms.
 - `DiscoverySeconds=300`: periodic inventory interval (minimum 60).
 - `ChangeCooldownSeconds=15`: automatic launch cooldown (minimum 10).
 - `InternetTarget=1.1.1.1`: literal IPv4 ICMP destination. The Windows route lookup uses the same destination.

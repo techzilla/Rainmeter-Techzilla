@@ -143,6 +143,7 @@ assert(opts['Adapter1Ping:DestAddress']=='192.168.1.1')
 measures.Adapter1Ping={n=3}
 for i=1,7 do Update() end
 assert(gatewayValue(1)=='3 ms' and gatewayValue(2)=='N/A')
+assert(opts['Adapter1UpValue:UpdateDivider']=='2' and opts['Adapter1DownValue:UpdateDivider']=='2')
 measures.Adapter1Ping={n=-1}
 Update()
 assert(gatewayValue(1)=='Timeout')
@@ -178,4 +179,27 @@ assert(opts['meterNotice:Text']=='Showing 8 of 9 interfaces')
 assert(visible.Adapter8Background)
 assert(discover()==0 and opts['meterNotice:Text']=='No connected matching interfaces')
 assert(not visible.Adapter8Background and not enabled.Adapter8Traffic)
+-- Model actual wall-clock intervals: the controller runs every two seconds,
+-- while discovery and cooldown are expressed in seconds rather than callbacks.
+vars.LiveUpdateDivider='2'
+local before=runs
+loadRainmeterScript('@Resources/Layout.lua')
+Initialize()
+assert(Update()==0 and runs==before+1)
+assert(discover(a)==1) -- first discovery at t=2, next controller update t=4
+for i=1,148 do Update() end -- t=300, next inventory due t=302
+assert(runs==before+1,'periodic inventory fired before 300 elapsed seconds')
+Update()
+assert(runs==before+2,'periodic inventory must still run after 300 seconds')
+before=runs
+loadRainmeterScript('@Resources/Layout.lua')
+Initialize()
+assert(Update()==0 and runs==before+1)
+assert(discover(a)==1)
+for i=1,6 do Update() end -- t=16, only 14 seconds since start
+RequestDiscovery(false)
+assert(runs==before+1,'cooldown must prevent launches before 15 elapsed seconds')
+Update() -- t=18
+RequestDiscovery(false)
+assert(runs==before+2,'cooldown must not accidentally become 30 seconds')
 print('Network mock checks passed')
