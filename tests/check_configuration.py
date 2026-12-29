@@ -65,13 +65,16 @@ def check(path):
         assert cadence("measurediskreadraw")==cadence("measurediskwriteraw")==2000
     if module=="Wifi":
         for direction in ("rx","tx"):
-            raw=sections[f"measure{direction}raw"]
-            calc=sections[f"measure{direction}"]
+            name=f"measure{direction}"
+            measure=sections[name]
             meter=sections[f"metervalue{direction}"]
-            assert cadence(f"measure{direction}raw")==cadence(f"measure{direction}")==5000
-            assert raw["wifiinfotype"].lower()==direction+"rate"
-            assert calc["formula"]==f"(measure{direction.upper()}Raw * 1000)"
-            assert '%1bps' in calc["iffalseaction"] and 'N/A' in calc["iftrueaction"]
+            assert cadence(name)==5000
+            assert measure["measure"].lower()=="plugin" and measure["plugin"].lower()=="wifistatus"
+            assert measure["wifiinfotype"].lower()==direction+"rate"
+            # WiFiStatus already supplies bps. No conversion or second rate measure.
+            assert "formula" not in measure and name+"raw" not in sections
+            assert meter["measurename"].lower()==name
+            assert '%1bps' in measure["iffalseaction"] and 'N/A' in measure["iftrueaction"]
             assert meter["autoscale"]=="2" and meter["numofdecimals"]=="1" and meter["text"]=="N/A"
     if module=="Network":
         assert cadence("measurelayout")==2000
