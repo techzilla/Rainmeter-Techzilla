@@ -43,3 +43,16 @@ CardLabelWidth=92
 CardHeaderHeight=46
 CardFooterHeight=46
 CardIconWidth=22
+
+; Shared card geometry (used by both generated INI sections and Lua).
+CardWidth=(#PanelWidth#-2*#CardInset#)
+CardLeft=(#CardInset#+#CardPadding#)
+CardRight=(#PanelWidth#-#CardInset#-#CardPadding#)
+CardContentWidth=(#PanelWidth#-2*(#CardInset#+#CardPadding#))
+CardValueWidth=(#CardContentWidth#-#CardLabelWidth#-#RowColumnGap#)
+CardTitleWidth=(#CardContentWidth#-#CardIconWidth#)
+GlobalContentWidth=(#PanelWidth#-2*#PanelPadding#)
+GlobalValueWidth=(#GlobalContentWidth#-#CompactLabelWidth#-#RowColumnGap#)
+CardBodyOffset=(#CardHeaderHeight#+#DividerThickness#+#DividerGap#)
+CardFixedHeight=(#CardHeaderHeight#+2*#DividerThickness#+3*#DividerGap#+#CardFooterHeight#)
+CardNoFooterHeight=(#CardBodyOffset#+#DividerGap#)

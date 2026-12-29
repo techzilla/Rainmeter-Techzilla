@@ -22,7 +22,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter1State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter1IP]
 Measure=SysInfo
@@ -31,7 +31,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter1State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter1Gateway]
 Measure=SysInfo
@@ -40,7 +40,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter1State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter1Status]
 Measure=SysInfo
@@ -49,7 +49,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter1State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter1RxSpeed]
 Measure=SysInfo
@@ -58,7 +58,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter1State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter1TxSpeed]
 Measure=SysInfo
@@ -67,7 +67,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter1State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter1Ping]
 Measure=Plugin
@@ -75,8 +75,8 @@ Plugin=PingPlugin
 DestAddress=127.0.0.1
 DynamicVariables=1
 Disabled=1
-UpdateRate=5
-Timeout=1000
+UpdateRate=#PingSeconds#
+Timeout=#PingTimeoutMs#
 TimeoutValue=-1
 
 [Adapter2In]
@@ -102,7 +102,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter2State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter2IP]
 Measure=SysInfo
@@ -111,7 +111,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter2State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter2Gateway]
 Measure=SysInfo
@@ -120,7 +120,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter2State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter2Status]
 Measure=SysInfo
@@ -129,7 +129,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter2State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter2RxSpeed]
 Measure=SysInfo
@@ -138,7 +138,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter2State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter2TxSpeed]
 Measure=SysInfo
@@ -147,7 +147,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter2State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter2Ping]
 Measure=Plugin
@@ -155,8 +155,8 @@ Plugin=PingPlugin
 DestAddress=127.0.0.1
 DynamicVariables=1
 Disabled=1
-UpdateRate=5
-Timeout=1000
+UpdateRate=#PingSeconds#
+Timeout=#PingTimeoutMs#
 TimeoutValue=-1
 
 [Adapter3In]
@@ -182,7 +182,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter3State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter3IP]
 Measure=SysInfo
@@ -191,7 +191,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter3State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter3Gateway]
 Measure=SysInfo
@@ -200,7 +200,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter3State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter3Status]
 Measure=SysInfo
@@ -209,7 +209,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter3State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter3RxSpeed]
 Measure=SysInfo
@@ -218,7 +218,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter3State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter3TxSpeed]
 Measure=SysInfo
@@ -227,7 +227,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter3State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter3Ping]
 Measure=Plugin
@@ -235,8 +235,8 @@ Plugin=PingPlugin
 DestAddress=127.0.0.1
 DynamicVariables=1
 Disabled=1
-UpdateRate=5
-Timeout=1000
+UpdateRate=#PingSeconds#
+Timeout=#PingTimeoutMs#
 TimeoutValue=-1
 
 [Adapter4In]
@@ -262,7 +262,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter4State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter4IP]
 Measure=SysInfo
@@ -271,7 +271,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter4State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter4Gateway]
 Measure=SysInfo
@@ -280,7 +280,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter4State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter4Status]
 Measure=SysInfo
@@ -289,7 +289,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter4State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter4RxSpeed]
 Measure=SysInfo
@@ -298,7 +298,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter4State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter4TxSpeed]
 Measure=SysInfo
@@ -307,7 +307,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter4State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter4Ping]
 Measure=Plugin
@@ -315,8 +315,8 @@ Plugin=PingPlugin
 DestAddress=127.0.0.1
 DynamicVariables=1
 Disabled=1
-UpdateRate=5
-Timeout=1000
+UpdateRate=#PingSeconds#
+Timeout=#PingTimeoutMs#
 TimeoutValue=-1
 
 [Adapter5In]
@@ -342,7 +342,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter5State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter5IP]
 Measure=SysInfo
@@ -351,7 +351,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter5State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter5Gateway]
 Measure=SysInfo
@@ -360,7 +360,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter5State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter5Status]
 Measure=SysInfo
@@ -369,7 +369,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter5State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter5RxSpeed]
 Measure=SysInfo
@@ -378,7 +378,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter5State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter5TxSpeed]
 Measure=SysInfo
@@ -387,7 +387,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter5State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter5Ping]
 Measure=Plugin
@@ -395,8 +395,8 @@ Plugin=PingPlugin
 DestAddress=127.0.0.1
 DynamicVariables=1
 Disabled=1
-UpdateRate=5
-Timeout=1000
+UpdateRate=#PingSeconds#
+Timeout=#PingTimeoutMs#
 TimeoutValue=-1
 
 [Adapter6In]
@@ -422,7 +422,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter6State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter6IP]
 Measure=SysInfo
@@ -431,7 +431,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter6State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter6Gateway]
 Measure=SysInfo
@@ -440,7 +440,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter6State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter6Status]
 Measure=SysInfo
@@ -449,7 +449,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter6State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter6RxSpeed]
 Measure=SysInfo
@@ -458,7 +458,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter6State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter6TxSpeed]
 Measure=SysInfo
@@ -467,7 +467,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter6State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter6Ping]
 Measure=Plugin
@@ -475,8 +475,8 @@ Plugin=PingPlugin
 DestAddress=127.0.0.1
 DynamicVariables=1
 Disabled=1
-UpdateRate=5
-Timeout=1000
+UpdateRate=#PingSeconds#
+Timeout=#PingTimeoutMs#
 TimeoutValue=-1
 
 [Adapter7In]
@@ -502,7 +502,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter7State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter7IP]
 Measure=SysInfo
@@ -511,7 +511,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter7State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter7Gateway]
 Measure=SysInfo
@@ -520,7 +520,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter7State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter7Status]
 Measure=SysInfo
@@ -529,7 +529,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter7State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter7RxSpeed]
 Measure=SysInfo
@@ -538,7 +538,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter7State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter7TxSpeed]
 Measure=SysInfo
@@ -547,7 +547,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter7State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter7Ping]
 Measure=Plugin
@@ -555,8 +555,8 @@ Plugin=PingPlugin
 DestAddress=127.0.0.1
 DynamicVariables=1
 Disabled=1
-UpdateRate=5
-Timeout=1000
+UpdateRate=#PingSeconds#
+Timeout=#PingTimeoutMs#
 TimeoutValue=-1
 
 [Adapter8In]
@@ -582,7 +582,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter8State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter8IP]
 Measure=SysInfo
@@ -591,7 +591,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter8State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter8Gateway]
 Measure=SysInfo
@@ -600,7 +600,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter8State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter8Status]
 Measure=SysInfo
@@ -609,7 +609,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter8State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter8RxSpeed]
 Measure=SysInfo
@@ -618,7 +618,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter8State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter8TxSpeed]
 Measure=SysInfo
@@ -627,7 +627,7 @@ SysInfoData=Best
 DynamicVariables=1
 Disabled=1
 Group=Adapter8State
-UpdateDivider=5
+UpdateDivider=#NativeStateSeconds#
 
 [Adapter8Ping]
 Measure=Plugin
@@ -635,6 +635,6 @@ Plugin=PingPlugin
 DestAddress=127.0.0.1
 DynamicVariables=1
 Disabled=1
-UpdateRate=5
-Timeout=1000
+UpdateRate=#PingSeconds#
+Timeout=#PingTimeoutMs#
 TimeoutValue=-1

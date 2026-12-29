@@ -1,11 +1,17 @@
 -- Mock only; run from the suite root with Lua 5.1+ or luatex --luaonly.
 local opts, vars, visible, enabled, measures, known, runs, logs={}, {}, {}, {}, {}, {}, 0, 0
 local function inventoryFile(name)
+    local section
     for line in io.lines(name) do
+        line=line:gsub("^\239\187\191","")
         local s=line:match('^%[([^%]]+)%]$')
-        if s then known[s]=true end
+        if s then known[s]=true; section=s
+        elseif section=="Variables" then
+            local k,v=line:match("^([%w_]+)=(.*)$"); if k then vars[k]=v end
+        end
     end
 end
+inventoryFile("@Resources/Theme.inc")
 inventoryFile("Network/Network.ini")
 inventoryFile("Network/AdapterMeasures.inc")
 inventoryFile("Network/AdapterMeters.inc")
@@ -24,7 +30,17 @@ end
 local widthRead = false
 function SKIN:GetVariable(name,default)
     if name=='PanelWidth' then widthRead=true end
+    if name=="@" then return "@Resources/" end
     return vars[name] or default
+end
+function SKIN:ReplaceVariables(value)
+    return (value:gsub('#([^#]+)#',function(key)
+        return self:ReplaceVariables(assert(self:GetVariable(key),key))
+    end))
+end
+function SKIN:ParseFormula(value)
+    -- Only checked-in fixture expressions, not user input.
+    return assert((loadstring or load)('return '..value))()
 end
 function SKIN:Bang(cmd,a,b,c)
     if cmd=='!CommandMeasure' then runs=runs+1

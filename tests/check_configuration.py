@@ -47,22 +47,44 @@ def check(path):
             sections[key].update(opts)
         else: sections[key]=opts
     variables=sections["variables"]
-    base_ms=int(sections["rainmeter"]["update"])
+    base=sections["rainmeter"]["update"]
+    if base.startswith("#") and base.endswith("#"):
+        base=variables[base[1:-1].lower()]
+    base_ms=int(base)
     def cadence(name, rate="updatedivider"):
         value=sections[name].get(rate,"1")
         if value.startswith("#") and value.endswith("#"):
             value=variables[value[1:-1].lower()]
         return base_ms*int(value)
     module=path.parent.name
-    assert base_ms=={"Clock":5000,"System":2000,"GPU":2000,"Disk":2000,"Wifi":5000,"Network":1000}[module]
+    assert base_ms=={"Clock":5000,"System":2000,"GPU":2000,"Storage":2000,"Wifi":5000,"Network":1000}[module]
     if module=="System":
         for n in ("measureram","measurecommit","metervalueram","metervaluecommit"):
             assert cadence(n)==6000,(path,n)
-    if module=="Disk":
-        for n in ("measureuseddisk1","measureuseddisk2","metervaluedisk1","metervaluedisk2"):
-            if n in sections:
-                assert cadence(n)==60000,(path,n)
-        assert cadence("measurediskreadraw")==cadence("measurediskwriteraw")==2000
+    if module=="Storage":
+        assert variables["cardslots"]=="8" and variables["volumeslots"]=="6"
+        assert cadence("measurelayout")==2000
+        for i in range(1,9):
+            p=f"disk{i}"
+            for direction in ("read","write"):
+                raw=sections[p+direction+"raw"]
+                assert raw["category"]=="PhysicalDisk" and raw["rollup"]=="0"
+                assert raw["name"]=="__TECHZILLA_UNBOUND__" and raw["disabled"]=="1"
+                assert cadence(p+direction+"raw")==2000
+                assert sections[p+direction]["formula"].lower()==p+direction+"raw"
+                assert sections[p+direction]["disabled"]=="1"
+            for v in range(1,7):
+                volume=f"{p}volume{v}"
+                used=sections[volume+"used"]
+                assert used["measure"]=="FreeDiskSpace" and used["disabled"]=="1"
+                assert used["invertmeasure"]=="1" and used["diskquota"]=="0"
+                assert cadence(volume+"used")==60000
+                assert sections[volume+"value"]["measurename"].lower()==volume+"used"
+                assert sections[volume+"value"]["percentual"]=="1"
+                assert sections[volume+"branch"]["meter"]=="Shape"
+            assert p+"volume7used" not in sections
+        assert not any(re.match(r"disk(?:9|1\d)",n) for n in sections)
+        assert not any(o.get("name")=="_Total" for o in sections.values())
     if module=="Wifi":
         for direction in ("rx","tx"):
             name=f"measure{direction}"
@@ -130,7 +152,7 @@ def check(path):
             for r in range(1,7):
                 prop=f"adapter{i}property{r}"
                 assert all(prop+k in variables for k in ("offset","stack","lines","align"))
-    else:
+    elif path.parent.name!="Storage":
         if path.parent.name=="Clock":
             assert sections["metertime"]["meterstyle"]=="stylePrimaryDisplay"
             assert sections["meterday"]["stringalign"]==sections["meterdate"]["stringalign"]=="Right"
@@ -141,7 +163,7 @@ def check(path):
 
 if __name__ == "__main__":
     files=sorted(ROOT.glob("*/*.ini"))
-    assert len(files)==7, files
+    assert {p.parent.name for p in files}=={"Clock","GPU","Network","Storage","System","Wifi"} and len(files)==6, files
     for path in files:
         meters,measures=check(path)
         print(f"{path.relative_to(ROOT)}: {meters} meters, {measures} measures")

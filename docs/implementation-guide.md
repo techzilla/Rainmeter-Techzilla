@@ -22,7 +22,7 @@ Techzilla/
     Styles.inc        # reusable semantic styles
     ... shared assets and includes
   Clock/
-  Disk/
+  Storage/
   GPU/
   Network/
   System/
@@ -30,7 +30,7 @@ Techzilla/
   docs/
     style-guide.md
     implementation-guide.md
-  README.txt
+  README.md
 ```
 
 - Each loadable skin or variant has its own INI. Keep common resources in the suite-level `@Resources` directory; organize into sensible subdirectories as shared and module-specific resources grow.
@@ -128,6 +128,8 @@ Use `MeterStyle` for reusable meter options. Where Rainmeter 5.x is the declared
 
 Avoid needless abstraction. A fixed four-row module does not need a generic renderer, Lua controller or discovery process.
 
+Dynamic skins may reuse the small ASCII Lua modules in `@Resources/Lua/`: `Cards.lua` (bounded stable-identity assignment and shared INI geometry), `Meters.lua` (cached meter and variable changes, text measurement), and `Discovery.lua` (poll scheduling and structured record decoding). Each controller owns its own data, associations, measure binding and layout state. Each skin owns the INI definitions, text, dimensions, polling settings, and slot limits. Use shared functions only where behavior is genuinely identical; do not introduce a parallel UI framework or runtime INI generation.
+
 ## 4. Dynamic instance layout
 
 For variable-size collections, use bounded reusable sections and runtime state assignment. Favor the documented Rainmeter template/include/visibility mechanisms used by established skins.
@@ -194,9 +196,17 @@ Each metric must have a defined scope, unit and source. Avoid treating a missing
 - Refresh Interfaces is a context-menu action. Use only truncation tooltips described in the visual guide.
 - The eight-slot Network module supersedes both the initial 12-slot prototype (formerly NetworkAdvanced) and the original compact Network skin. Its inventory protocol is NETADV2; install the new PowerShell and Lua files together. See the module README for remaining source and runtime limitations.
 
+### Storage: implementation standards
+
+- Replace the one-/two-drive alternatives with one dynamic skin. Allocate eight reusable disk-card slots and six mounted-volume rows per slot. Use actual Windows disk numbers for display and stable identities for slot reuse.
+- Obtain OS-visible disks, local mounted volumes, and associations through the Windows Storage cmdlets. A disk may be a virtual or RAID-presented disk. Use the verified partition access paths for associations; put indeterminate volumes under Other volumes with no disk throughput footer.
+- Use native FreeDiskSpace for capacity and explicitly named PhysicalDisk UsageMonitor instances for disk-wide read/write throughput. Do not assign aggregate I/O to individual volumes or infer counter identity from display order.
+- Use tree connectors for the known associated volumes, and a flat list for unassociated volumes. Show overflows in the panel/card, not only in tooltips.
+- Default to a 2 s controller/throughput display, 60 s capacity sampling and a 300 s external snapshot. No disk inventory process on every update. Disable unused measures and mark stale data unavailable; see the [Storage README](../Storage/README.md).
+
 ## 8. Validation and change review
 
-Repository checks: `python tools/generate_adapter_slots.py --check`, `python tests/check_configuration.py`, and `lua tests/network_layout_mock.lua` (or `luatex --luaonly`). These are static and mocked-controller checks only.
+Repository checks: both generators with `--check`, `python tests/check_configuration.py`, `lua tests/network_layout_mock.lua` and `lua tests/storage_layout_mock.lua` (or `luatex --luaonly`). These are static and mocked-controller checks only.
 
 Before merging a functional change:
 
@@ -204,6 +214,7 @@ Before merging a functional change:
 - Exercise Lua/helper parsing with normal, empty, malformed, incomplete and failed responses, duplicates and unusually long values. Mock tests are useful but do not establish Windows or Rainmeter runtime compatibility.
 - Test the skin on the declared Windows/Rainmeter baseline: first load, normal updates, refresh, unload/reload, missing dependencies, and visible layout changes. Review Rainmeter's log for warnings and errors.
 - For repeated devices, test zero, one, several, maximum capacity and overflow. Exercise add/remove, reconnect, reordering, changed interface index and stale state. Verify inactive measures stay disabled and do not launch probes.
+- For Storage, test multiple disks, multiple volumes, folder mounts, removable drives, unavailable counter instances, and stale/missing capacity. Check disk-wide rates against Windows Performance Monitor.
 - For the network skin, also test Ethernet/Wi-Fi/VPN combinations, IPv4-only and dual-stack if available, route changes, endpoint/probe failure, and truncated fields.
 - Confirm the UI against the visual guide. Check shared semantic styles, card region/divider requirements, tree connector termination and alignment, and the behavior of optional/hidden regions across relevant DPI settings. Verify no unexpected config writes, reload loops or repeated external processes. Measure real CPU/memory/process activity if a performance claim is being made.
 - Update the affected module documentation when its behavior, settings, minimum version or dependencies change. Record untested scenarios explicitly rather than reporting inferred success.

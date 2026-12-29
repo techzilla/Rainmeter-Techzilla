@@ -25,16 +25,16 @@ def measures():
         ):
             result.append(section(p+suffix, "Measure=SysInfo", "SysInfoType="+kind,
                 "SysInfoData=Best", "DynamicVariables=1", "Disabled=1",
-                "Group="+p+"State", "UpdateDivider=5"))
+                "Group="+p+"State", "UpdateDivider=#NativeStateSeconds#"))
         result.append(section(p+"Ping", "Measure=Plugin", "Plugin=PingPlugin",
             "DestAddress=127.0.0.1", "DynamicVariables=1", "Disabled=1",
-            "UpdateRate=5", "Timeout=1000", "TimeoutValue=-1"))
+            "UpdateRate=#PingSeconds#", "Timeout=#PingTimeoutMs#", "TimeoutValue=-1"))
     return "".join(result).rstrip()+"\n"
 
 def meters():
     result = [WARNING]
     # Property slots have dynamic offsets, span, and alignment. Their geometry stays in INI.
-    defaults = []
+    defaults = [f"CardSlots={SLOTS}", f"PropertySlots={ROWS}"]
     for i in range(1, SLOTS+1):
         for r in range(1, ROWS+1):
             p = f"Adapter{i}Property{r}"
@@ -46,9 +46,9 @@ def meters():
         p = f"Adapter{i}"
         y = f"#{p}Y#"
         body_height = f"#{p}BodyHeight#"
-        body = f"{y}+#CardHeaderHeight#+#DividerThickness#+#DividerGap#"
+        body = f"{y}+#CardBodyOffset#"
         footer = f"{body}+{body_height}+#DividerGap#"
-        height = f"#CardHeaderHeight#+2*#DividerThickness#+3*#DividerGap#+{body_height}+#CardFooterHeight#"
+        height = f"#CardFixedHeight#+{body_height}"
         def card(suffix, meter, style, *opts):
             return section(p+suffix, "Meter="+meter,
                 "MeterStyle="+style+"|styleAdapterMeter", "Group="+p+"Card",
