@@ -90,7 +90,3 @@ lua tests/network_layout_mock.lua
 Alternatively, run the Lua mock with `luatex --luaonly tests/network_layout_mock.lua`. Python and standalone Lua are development dependencies only. Preserve the UTF-16 LE BOM of `@Resources/Layout.lua` for Rainmeter 4.5 Unicode compatibility.
 
 The static configuration and mocked-controller tests validate the configuration contract and state logic; they do not verify Windows API/plugin behavior or actual Rainmeter rendering. Perform a Windows smoke test after changes.
-
-## Attribution
-
-Early versions of Techzilla incorporated Illustro skin files. The current suite has its own visual design, shared styles, and implementation architecture. Historical author attribution to poiru and Creative Commons BY-NC-SA 3.0 metadata are retained in the relevant skin files. See the individual skin files for their existing attribution and license declarations.
