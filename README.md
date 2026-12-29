@@ -1,6 +1,6 @@
 # Techzilla
 
-A compact Windows desktop monitoring suite for [Rainmeter](https://www.rainmeter.net/), derived from Illustro. Techzilla uses shared typography, colors, and panel geometry, with native Rainmeter measures wherever possible.
+A compact Windows desktop monitoring suite for [Rainmeter](https://www.rainmeter.net/). Techzilla uses shared typography, colors, and panel geometry, with native Rainmeter measures wherever possible.
 
 ## Skins
 
@@ -93,4 +93,4 @@ The static configuration and mocked-controller tests validate the configuration 
 
 ## Attribution
 
-Techzilla is derived from the Illustro Rainmeter skin. Original skin files retain their author attribution to poiru and Creative Commons BY-NC-SA 3.0 metadata. See the individual skin files for their existing attribution and license declarations.
+Early versions of Techzilla incorporated Illustro skin files. The current suite has its own visual design, shared styles, and implementation architecture. Historical author attribution to poiru and Creative Commons BY-NC-SA 3.0 metadata are retained in the relevant skin files. See the individual skin files for their existing attribution and license declarations.

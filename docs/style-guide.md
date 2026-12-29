@@ -1,6 +1,6 @@
 # Techzilla visual style guide
 
-This guide defines the visual language for new skins and meaningful refactors in the Techzilla suite. Techzilla is a compact desktop monitoring suite derived from Illustro: readable at a glance, information-dense, understated, and consistent across modules. Existing skins do not need to be rewritten solely to comply with this guide.
+This guide defines the visual language for new skins and meaningful refactors in the Techzilla suite. Techzilla is a compact desktop monitoring suite with its own visual language: readable at a glance, information-dense, understated, and consistent across modules. Existing skins do not need to be rewritten solely to comply with this guide.
 
 For code organization, dynamic layouts and data collection, see [Implementation guide](implementation-guide.md).
 
@@ -103,7 +103,7 @@ Reserve accent colors for meaningful data and state, not decoration. Never commu
 
 The panel is the root surface for one loadable skin. It has a header and a body. The default header is a single centered uppercase title, except for purpose-driven primary displays such as Clock, described above. Use vertical spacing to separate panel title and body; **do not add a panel-header divider by default**. Mandatory internal dividers are a distinguishing feature of cards, not a requirement for every panel or group.
 
-Compact skins use the familiar Illustro geometry and can retain the shared `#@#Background.png`. A single panel may contain multiple vertically arranged groups, cards or a tree. Panel-wide measurements precede instance-level measurements. Do not turn each detected device into its own independent skin, tab or page when multiple devices can be shown together.
+Compact skins use the shared Techzilla panel geometry and native rounded Shape surfaces. The legacy `#@#Background.png` is retained for compatibility, rather than used as the standard panel background. A single panel may contain multiple vertically arranged groups, cards or a tree. Panel-wide measurements precede instance-level measurements. Do not turn each detected device into its own independent skin, tab or page when multiple devices can be shown together.
 
 Keep a stable panel width, allow height to grow or shrink with content, and omit space for hidden rows and inactive instances. All panels use the same shared `PanelWidth` token so the suite aligns vertically. Change the suite-wide width in Theme.inc and refresh all skins; individual modules must not override it.
 
